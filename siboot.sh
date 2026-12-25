@@ -139,7 +139,7 @@ https://cdn.jsdelivr.net/gh/$REPO@$BRANCH/ish"
     mismatched=
     for base in $SOURCES; do
       [ -n "$why" ] && warn "$why Trying $(host "$base")."
-      echo "  Downloading siboot ($(megabytes "$ISH_SIZE") MB) from $(host "$base")…"
+      echo "  Downloading siboot $ISH_VERSION ($(megabytes "$ISH_SIZE") MB) from $(host "$base")…"
       rm -f "$BIN.part"
       if fetch "$base/bin/siboot-i586" "$BIN.part"; then
         if [ "$(sha "$BIN.part")" = "$ISH_SHA256" ]; then
