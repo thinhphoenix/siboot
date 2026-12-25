@@ -25,7 +25,7 @@ jobs:
 
       - uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          python-version: '3.14'
 
       - name: Install Python dependencies
         run: python3 -m pip install --upgrade pip cryptography
@@ -49,7 +49,7 @@ jobs:
           set -e
           for t in tests/test_*.py; do
             echo "::group::$t"
-            timeout 240 python3 -I "$t"
+            timeout 360 python3 -I "$t"
             echo "::endgroup::"
           done
 

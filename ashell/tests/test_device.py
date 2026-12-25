@@ -460,6 +460,11 @@ class DiskImageMirrors(unittest.TestCase):
         self.assertEqual(len(mirrors.asked), 2 * len(jit.PAYLOADS))
 
 
+# Python 3.13 added SSLContext.set_psk_server_callback; older Pythons (and
+# some builds) lack it, so tests that need it skip instead of hanging.
+HAS_SSL_PSK = hasattr(ssl.SSLContext, "set_psk_server_callback")
+
+
 def psk_server_context():
     ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
     ctx.maximum_version = ssl.TLSVersion.TLSv1_2
@@ -498,6 +503,7 @@ class TlsPsk(unittest.TestCase):
                 finally:
                     server.kill()
 
+    @unittest.skipUnless(HAS_SSL_PSK, "Python's ssl has no PSK server callbacks")
     def test_wrong_key_fails(self):
         a, b = socket.socketpair()
         ctx = psk_server_context()
@@ -739,6 +745,7 @@ class Tunnel(unittest.TestCase):
     def tearDown(self):
         os.environ.pop("SIBOOT_DEVICE", None)
 
+    @unittest.skipUnless(HAS_SSL_PSK, "Python's ssl has no PSK server callbacks")
     def test_pair_verify_tunnel_and_the_first_packet(self):
         d = self.device(self.record.host.public_key())
         t = session.Tunnel(self.record, session.endpoint())
