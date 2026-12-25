@@ -3173,3 +3173,301 @@ body,
 .content {
   padding-bottom: calc(64px + env(safe-area-inset-bottom));
 }
+/* ============================================================
+   Liquid Glass, minimal containers
+   Glass only where it floats: tab bar, buttons, segmented
+   thumb, sheet and dialog. Lists sit directly on the backdrop
+   with hairline separators — no card chrome anywhere else.
+   ============================================================ */
+:root,
+.app[data-theme="dark"] {
+  --lg-glass: rgba(255, 255, 255, 0.1);
+  --lg-glass-active: rgba(255, 255, 255, 0.2);
+  --lg-sidebar-glass: rgba(255, 255, 255, 0.08);
+  --lg-field-glass: rgba(255, 255, 255, 0.1);
+  --lg-field-glass-active: rgba(255, 255, 255, 0.18);
+  --lg-field-shine: 0.27;
+  --lg-field-outline: rgba(255, 255, 255, 0.1);
+  --lg-field-shade: rgba(0, 0, 0, 0.18);
+  --lg-field-inner: transparent;
+  --lg-surface: rgba(32, 32, 38, 0.78);
+  --lg-surface-edge: rgba(255, 255, 255, 0.12);
+  --lg-edge: rgba(255, 255, 255, 0.12);
+  --lg-shadow: rgba(0, 0, 0, 0.4);
+  --lg-highlight: rgba(255, 255, 255, 0.1);
+  --lg-segment-thumb: rgba(235, 240, 255, 0.28);
+  --lg-segment-track: transparent;
+  --lg-lens: rgba(255, 255, 255, 0.08);
+  --lg-lens-drop: transparent;
+  --lg-selection: rgba(255, 255, 255, 0.1);
+  --lg-tab-well: transparent;
+  --lg-rim-shine: 0.13;
+  --lg-lens-shine: 1;
+  --lg-fill: #0a84ff;
+}
+
+.backdrop {
+  background:
+    radial-gradient(90% 45% at 50% -12%, rgba(96, 145, 255, 0.16) 0%, rgba(96, 145, 255, 0) 62%),
+    linear-gradient(180deg, #07080c 0%, #000 55%) !important;
+}
+
+.backdrop::before {
+  display: none !important;
+}
+
+/* No containers for content lists. */
+.group,
+.tool-grid {
+  background: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+.tool-tile {
+  background: transparent !important;
+  border-radius: 12px;
+}
+
+.tool-tile:active {
+  background: rgba(255, 255, 255, 0.05) !important;
+}
+
+.row-button.is-selected {
+  background: rgba(255, 255, 255, 0.06) !important;
+  border-radius: 12px;
+}
+
+.row-button:active {
+  background: rgba(255, 255, 255, 0.05) !important;
+}
+
+/* Header: no bar container at all. */
+.topbar {
+  position: static !important;
+  margin: 0;
+  padding: calc(10px + env(safe-area-inset-top)) 2px 0;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+.topbar-gear.lg-button,
+.topbar-gear.lg-button.lg-glass[data-rim] {
+  background-color: rgba(255, 255, 255, 0.1) !important;
+  color: var(--sib-secondary) !important;
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.12) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(150%);
+  backdrop-filter: blur(12px) saturate(150%);
+}
+
+.status {
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 6px 0 0;
+}
+
+/* Buttons: glass capsules; row actions stay plain text. */
+.app .lg-button {
+  border-radius: 999px !important;
+  background-image: none !important;
+}
+
+.app .lg-button[data-variant="filled"] {
+  background-color: #0a84ff !important;
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0) 55%) !important;
+  color: #fff !important;
+  height: 44px;
+  border-radius: 999px !important;
+  box-shadow: 0 6px 18px rgba(10, 132, 255, 0.28), inset 0 0.5px 0 rgba(255, 255, 255, 0.3) !important;
+}
+
+.install-action .lg-button {
+  height: 50px;
+}
+
+.app .lg-button:not([data-variant="filled"]) {
+  background-color: rgba(255, 255, 255, 0.1) !important;
+  color: #f5f5f7 !important;
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.12) !important;
+  -webkit-backdrop-filter: blur(12px) saturate(150%);
+  backdrop-filter: blur(12px) saturate(150%);
+}
+
+.app .lg-button[data-destructive]:not([data-variant="filled"]) {
+  background-color: rgba(255, 69, 58, 0.16) !important;
+  color: #ff8a80 !important;
+}
+
+.app .row-app > .lg-button:not([data-destructive]),
+.app .section-head-row .lg-button,
+.app .updates-section .section-head-row .lg-button {
+  background-color: transparent !important;
+  color: #0a84ff !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  border-radius: 8px !important;
+  padding-inline: 8px;
+}
+
+.app .row-app > .lg-button[data-destructive] {
+  background-color: transparent !important;
+  color: #ff5c5c !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  border-radius: 8px !important;
+  padding-inline: 8px;
+}
+
+html .app .lg-button.lg-glass[data-rim] {
+  box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.12) !important;
+}
+
+/* Segmented: Glisse glass track and thumb again. */
+.lg-segmented {
+  background: transparent !important;
+  border: 0 !important;
+}
+
+.lg-segmented .lg-segmented-thumb {
+  background: var(--lg-segment-thumb) !important;
+}
+
+/* Inputs: a single glass field treatment. */
+.text-field,
+.textarea-field,
+.jit-select {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 0.5px solid rgba(255, 255, 255, 0.12) !important;
+  border-radius: 12px !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: blur(12px) saturate(150%);
+  backdrop-filter: blur(12px) saturate(150%);
+}
+
+.text-field:focus,
+.textarea-field:focus,
+.jit-select:focus {
+  border-color: rgba(255, 255, 255, 0.35) !important;
+  box-shadow: none !important;
+}
+
+/* Floating glass tab bar: restore Glisse's lens. */
+.tabbar-dock {
+  left: 0;
+  right: 0;
+  bottom: calc(10px + env(safe-area-inset-bottom));
+  padding: 0 16px;
+  background: transparent !important;
+  border-top: 0 !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+.tabbar-dock .lg-tab-bar {
+  width: auto;
+  max-width: 100%;
+  border: 0 !important;
+  border-radius: 999px !important;
+  background: transparent !important;
+  background-image: none !important;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.42) !important;
+}
+
+.tabbar-dock .lg-tab-bar-glass {
+  display: block !important;
+  background-color: var(--lg-glass) !important;
+  background-image: var(--lg-rim, none) !important;
+  -webkit-backdrop-filter: blur(22px) saturate(170%);
+  backdrop-filter: blur(22px) saturate(170%);
+}
+
+.tabbar-dock .lg-tab-lens,
+.tabbar-dock .lg-tab-tint,
+.tabbar-dock .lg-tab-lensed {
+  display: revert !important;
+}
+
+.tabbar-dock .lg-tab {
+  color: var(--lg-muted) !important;
+}
+
+.tabbar-dock .lg-tab[data-selected] {
+  color: var(--lg-tab-selected) !important;
+}
+
+.tabbar-dock .lg-tab-bar:not([data-away]) .lg-tab[data-selected] > .lg-tab-face {
+  color: transparent !important;
+}
+
+.tabbar-dock .lg-tab-lens {
+  background-color: rgba(255, 255, 255, 0.1) !important;
+  -webkit-backdrop-filter: blur(8px) saturate(160%);
+  backdrop-filter: blur(8px) saturate(160%);
+}
+
+.content {
+  padding-bottom: calc(96px + env(safe-area-inset-bottom));
+}
+
+/* Sheet and dialog: the only big glass surfaces. */
+.lg-sheet-panel {
+  background-color: rgba(30, 30, 36, 0.78) !important;
+  background-image: none !important;
+  border-top: 0.5px solid rgba(255, 255, 255, 0.14) !important;
+  box-shadow: 0 -16px 44px rgba(0, 0, 0, 0.45) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(170%) !important;
+  backdrop-filter: blur(28px) saturate(170%) !important;
+}
+
+.lg-dialog-card {
+  background-color: rgba(42, 42, 48, 0.8) !important;
+  background-image: none !important;
+  border: 0.5px solid rgba(255, 255, 255, 0.14) !important;
+  border-radius: 24px !important;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(170%) !important;
+  backdrop-filter: blur(28px) saturate(170%) !important;
+}
+
+.log-box {
+  background: rgba(255, 255, 255, 0.05) !important;
+  border-color: rgba(255, 255, 255, 0.09) !important;
+}
+
+.popup-code {
+  background: rgba(255, 255, 255, 0.07) !important;
+}
+
+.toast {
+  background: rgba(40, 40, 46, 0.85) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(160%) !important;
+  backdrop-filter: blur(20px) saturate(160%) !important;
+}
+
+.badge,
+.tag {
+  background: rgba(255, 255, 255, 0.12) !important;
+}
+
+/* Row text actions are truly borderless. */
+html .app .row-app > .lg-button,
+html .app .section-head-row .lg-button,
+html .app .updates-section .section-actions .lg-button {
+  box-shadow: none !important;
+}
+
+html .app .row-app > .lg-button.lg-glass[data-rim],
+html .app .section-head-row .lg-button.lg-glass[data-rim],
+html .app .updates-section .section-actions .lg-button.lg-glass[data-rim] {
+  box-shadow: none !important;
+}
