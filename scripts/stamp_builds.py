@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Stamps the built artifacts' SHA-256, size and version into the install
-scripts, so the install lines and `siboot update` read the same values the
-builds were made from.
+scripts (and the shared siboot.sh), so the install lines and `siboot update`
+read the same values the builds were made from.
 
     python3 scripts/stamp_builds.py
 """
@@ -14,20 +14,16 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
-def stamp(path, sha, size, version):
+def stamp_vars(path, values, numeric=()):
+    """Set `NAME=value` lines in `path` for each name in `values`."""
     with open(path, encoding="utf-8", newline="") as f:
         text = f.read()
-    if version is not None:
-        text, n = re.subn(r"^VERSION=\S+$", "VERSION=" + version, text, flags=re.M)
+    for name, value in values.items():
+        pattern = r"^([ \t]*)%s=[0-9a-f]{64}$" % re.escape(name) if name.endswith("SHA256") else (
+            r"^([ \t]*)%s=\d+$" % re.escape(name) if name in numeric else r"^([ \t]*)%s=\S+$" % re.escape(name))
+        text, n = re.subn(pattern, lambda m, n=name, v=value: "%s%s=%s" % (m.group(1), n, v), text, flags=re.M)
         if n != 1:
-            sys.exit(f"{path} has no VERSION= line")
-    if size is not None:
-        text, n = re.subn(r"^SIZE=\d+$", "SIZE=" + str(size), text, flags=re.M)
-        if n != 1:
-            sys.exit(f"{path} has no SIZE= line")
-    text, n = re.subn(r"^SHA256=[0-9a-f]{64}$", "SHA256=" + sha, text, flags=re.M)
-    if n != 1:
-        sys.exit(f"{path} has no SHA256= line")
+            sys.exit("%s has no %s= line" % (path, name))
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write(text)
 
@@ -61,17 +57,25 @@ def main():
     ashell_zip = os.path.join(ROOT, "ashell", "bin", "siboot.zip")
     for path in (ish_bin, ashell_zip):
         if not os.path.isfile(path):
-            sys.exit(f"missing build: {path}")
+            sys.exit("missing build: %s" % path)
 
-    sha, size = digest(ish_bin)
-    version = rust_version()
-    stamp(os.path.join(ROOT, "ish", "install.sh"), sha, size, version)
-    print(f"iSH     siboot {version}: {size} bytes, SHA-256 {sha}")
+    ish_sha, ish_size = digest(ish_bin)
+    ish_version = rust_version()
+    stamp_vars(os.path.join(ROOT, "ish", "install.sh"),
+               {"SHA256": ish_sha, "SIZE": ish_size, "VERSION": ish_version}, numeric=("SIZE",))
+    print("iSH     siboot %s: %d bytes, SHA-256 %s" % (ish_version, ish_size, ish_sha))
 
-    sha, size = digest(ashell_zip)
-    version = python_version()
-    stamp(os.path.join(ROOT, "ashell", "install.sh"), sha, None, version)
-    print(f"a-Shell siboot {version}: {size} bytes, SHA-256 {sha}")
+    ashell_sha, ashell_size = digest(ashell_zip)
+    ashell_version = python_version()
+    stamp_vars(os.path.join(ROOT, "ashell", "install.sh"),
+               {"SHA256": ashell_sha, "VERSION": ashell_version})
+    print("a-Shell siboot %s: %d bytes, SHA-256 %s" % (ashell_version, ashell_size, ashell_sha))
+
+    stamp_vars(os.path.join(ROOT, "siboot.sh"), {
+        "ISH_SHA256": ish_sha, "ISH_SIZE": ish_size, "ISH_VERSION": ish_version,
+        "ASHELL_SHA256": ashell_sha, "ASHELL_VERSION": ashell_version,
+    }, numeric=("ISH_SIZE",))
+    print("siboot.sh stamped")
 
 
 if __name__ == "__main__":

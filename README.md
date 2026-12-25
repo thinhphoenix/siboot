@@ -28,28 +28,29 @@ Both run on iOS 27 or later, on an iPhone or iPad. Swipterm and UTM SE are not s
 
 ## Install
 
-**iSH** — paste and press Return:
+One installer for every shell: `siboot.sh` detects whether it is running in iSH, a-Shell or a-Shell mini, downloads the matching build, checks its SHA-256 and starts siboot.
+
+**Any shell with `curl`** (a-Shell, a-Shell mini, or iSH after `apk add curl`):
 
 ```sh
-wget -qO- https://raw.githubusercontent.com/thinhphoenix/siboot/main/ish/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/thinhphoenix/siboot/main/siboot.sh | sh
 ```
 
-**a-Shell or a-Shell mini** — paste and press Return:
+**iSH** (`curl` is not installed by default there; busybox `wget` is):
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/thinhphoenix/siboot/main/ashell/install.sh | sh
+wget -qO- https://raw.githubusercontent.com/thinhphoenix/siboot/main/siboot.sh | sh
 ```
 
-Where `raw.githubusercontent.com` is blocked, the same scripts are mirrored by jsDelivr:
+Where `raw.githubusercontent.com` is blocked, the same single file comes from jsDelivr:
 
 ```sh
-# iSH
-wget -qO- https://fastly.jsdelivr.net/gh/thinhphoenix/siboot@main/ish/install.sh | sh
-# a-Shell / a-Shell mini
-curl -fsSL https://fastly.jsdelivr.net/gh/thinhphoenix/siboot@main/ashell/install.sh | sh
+curl -fsSL https://fastly.jsdelivr.net/gh/thinhphoenix/siboot@main/siboot.sh | sh
+# or in iSH:
+wget -qO- https://fastly.jsdelivr.net/gh/thinhphoenix/siboot@main/siboot.sh | sh
 ```
 
-The line installs siboot, checks its SHA-256, and starts it. Later, type `siboot` in the terminal.
+The line installs siboot, checks its SHA-256, and starts it. Later, type `siboot` in the terminal. The platform-specific installers (`ish/install.sh`, `ashell/install.sh`) still exist and do the same for one platform.
 
 ## Turn on Loopback (WireGuard)
 
@@ -95,6 +96,7 @@ A free Apple Account's apps expire after **7 days**; **My Apps › Refresh** ren
 ## What this fork changes
 
 - **Install targets:** only **AltStore Classic** (from `https://apps.altstore.io`, 2.3 or later, which has Remote AltServer) and **Custom .ipa**. iLoader X, SideStore, LiveContainer and Madeira are not offered.
+- **One installer:** `siboot.sh` in the repository root detects iSH, a-Shell or a-Shell mini and installs the right build.
 - **Name:** "siboot X" becomes **siboot**; the command is `siboot`, state lives in `~/.siboot` (iSH) or `Documents/.siboot` (a-Shell), and exported files go to `Documents/siboot`.
 - **Loopback:** WireGuard is the documented loopback. Mobile Data Mode code is inherited from upstream but is not part of this release.
 - **Sources:** iLoader X's built-in source is gone; AltStore's source (`https://apps.altstore.io`) is suggested.
@@ -123,7 +125,7 @@ cd ashell && for t in tests/test_*.py; do python3 -I "$t"; done
 
 `scripts/stamp_builds.py` writes both builds' SHA-256, size (iSH) and version into `ish/install.sh` and `ashell/install.sh`. Pushing to `main` makes GitHub Actions rebuild, test and commit them.
 
-If you rename the GitHub repository or owner, update `thinhphoenix/siboot` in `ish/install.sh`, `ashell/install.sh`, `rootshell/src/update.rs`, `ashell/siboot/__init__.py`, `ashell/siboot/command.py`, this README, and the workflow does the rest.
+If you rename the GitHub repository or owner, update `thinhphoenix/siboot` in `siboot.sh`, `ish/install.sh`, `ashell/install.sh`, `rootshell/src/update.rs`, `ashell/siboot/__init__.py`, `ashell/siboot/command.py`, this README, and the workflow does the rest.
 
 ## Security
 

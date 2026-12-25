@@ -11,8 +11,10 @@ The iSH build of siboot: a static 32-bit x86 Linux binary built from the Rust so
 ## Install line
 
 ```sh
-wget -qO- https://raw.githubusercontent.com/thinhphoenix/siboot/main/ish/install.sh | sh
+wget -qO- https://raw.githubusercontent.com/thinhphoenix/siboot/main/siboot.sh | sh
 ```
+
+The shared `siboot.sh` at the repository root detects iSH, a-Shell and a-Shell mini and runs the matching installer. `ish/install.sh` is the iSH-only installer and does the same for iSH. It downloads the binary, checks it against the SHA-256 and size it carries, puts it in `~/.siboot/bin/siboot-i586`, writes `/usr/local/bin/siboot`, and runs it.
 
 ## Build and test
 

@@ -12,10 +12,10 @@ The Python build of siboot. a-Shell's own Python runs it; it serves its page in 
 ## Install line
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/thinhphoenix/siboot/main/ashell/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/thinhphoenix/siboot/main/siboot.sh | sh
 ```
 
-It unpacks the package into `~/Documents/.siboot/app`, writes the `siboot` command to `~/Documents/bin`, and starts it. Exports go to `~/Documents/siboot`.
+The shared `siboot.sh` at the repository root detects iSH, a-Shell and a-Shell mini and runs the matching installer. `ashell/install.sh` is the a-Shell-only installer and does the same for a-Shell. It unpacks the package into `~/Documents/.siboot/app`, writes the `siboot` command to `~/Documents/bin`, and starts it. Exports go to `~/Documents/siboot`.
 
 ## Build and test
 
