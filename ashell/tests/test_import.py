@@ -828,7 +828,8 @@ class OtherIPhones(unittest.TestCase):
             tried.append(where)
             raise session.OpenError("no")
         with mock.patch.object(session, "Session", opened), \
-                mock.patch.object(session, "endpoint", lambda progress, wait=True: ("192.0.2.9", 49152)):
+                mock.patch.object(session, "endpoint", lambda progress, wait=True: ("192.0.2.9", 49152)), \
+                mock.patch.object(app_mod.App, "check_route", lambda self: None):
             with self.assertRaises(session.OpenError):
                 self.app._dial(record)
         self.assertEqual(tried, [("192.0.2.9", 49152)])
