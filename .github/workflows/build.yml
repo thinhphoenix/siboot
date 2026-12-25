@@ -1,0 +1,68 @@
+name: Build and publish
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    if: github.event_name == 'workflow_dispatch' || !contains(github.event.head_commit.message, '[skip ci]')
+    runs-on: ubuntu-latest
+    concurrency:
+      group: build-publish-${{ github.ref }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: i586-unknown-linux-musl
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install Python dependencies
+        run: python3 -m pip install --upgrade pip cryptography
+
+      - name: Rust tests (iSH)
+        working-directory: rootshell
+        run: cargo test --no-default-features --features ish
+
+      - name: Build iSH binary
+        working-directory: rootshell
+        run: |
+          cargo build --release --target i586-unknown-linux-musl --no-default-features --features ish
+          mkdir -p ../ish/bin
+          cp target/i586-unknown-linux-musl/release/siboot ../ish/bin/siboot-i586
+
+      - name: Python tests (a-Shell)
+        working-directory: ashell
+        run: |
+          set -e
+          for t in tests/test_*.py; do python3 -I "$t"; done
+
+      - name: Build a-Shell package
+        run: python3 ashell/build.py
+
+      - name: Stamp builds into install scripts
+        run: python3 scripts/stamp_builds.py
+
+      - name: Check the packed zip imports
+        run: python3 -I -c "import sys; sys.path[:0] = ['ashell/bin/siboot.zip']; import siboot.main, siboot.web; print('siboot', siboot.VERSION)"
+
+      - name: Commit updated builds
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add ish/bin/siboot-i586 ashell/bin/siboot.zip ish/install.sh ashell/install.sh
+          if git diff --cached --quiet; then
+            echo "Builds already up to date."
+          else
+            git commit -m "Update published builds [skip ci]"
+            git push
+          fi

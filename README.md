@@ -1,0 +1,144 @@
+# siboot
+
+**AltStore Classic, straight from your iPhone's terminal.** siboot pairs the iPhone with itself, signs **AltStore Classic** (the original AltStore) or any IPA with your own Apple Account, installs it on the same iPhone, and hands AltStore the pairing file it needs. No computer, no certificate, no other app to pair with.
+
+siboot is a personal fork of [iamgasgass/sibootX](https://github.com/iamgasgass/sibootX) (MIT), which is a fork of [siboot by FrizzleM](https://github.com/FrizzleM/siboot). Its page follows the design of [iLoader X](https://github.com/iamgasgass/iLoaderX), which is a fork of [SideInstaller](https://github.com/FrizzleM/SideInstaller).
+
+> [!CAUTION]
+> **Only run siboot from its official source.**
+> siboot asks for your Apple Account email and password. The password goes to Apple's sign-in and nowhere else, and is never saved. Anyone can fork this code, add a line that sends them elsewhere, and pass it around as "siboot". The only official repository is [github.com/thinhphoenix/siboot](https://github.com/thinhphoenix/siboot); the install lines below download from `raw.githubusercontent.com/thinhphoenix/siboot` (or jsDelivr's copy of it, `@thinhphoenix/siboot`). If the address in a line is not `thinhphoenix/siboot`, it is not this siboot.
+
+## What it runs on
+
+| Where | Build |
+| --- | --- |
+| **iSH** (App Store, free) | Rust binary for iSH's 32-bit x86 Linux: `ish/bin/siboot-i586` |
+| **a-Shell** or **a-Shell mini** (App Store, free) | Python package run by a-Shell's own Python: `ashell/bin/siboot.zip` |
+
+Both run on iOS 27 or later, on an iPhone or iPad. Swipterm and UTM SE are not supported in this fork.
+
+## Requirements
+
+- An iPhone or iPad on **iOS 27 or later**, with Wi-Fi.
+- **iSH**, or **a-Shell / a-Shell mini** (free on the App Store).
+- **WireGuard** (free on the App Store) for the Loopback tunnel.
+- Your Apple Account. A free account works; it is never stored.
+- **Developer Mode** on: Settings › Privacy & Security › Developer Mode, then restart. If the switch is not there yet, it appears once siboot is waiting to pair.
+- **Wi-Fi only** in this version. Mobile Data Mode is left out for now; WireGuard stops in Airplane Mode and cannot use it. On cellular, share a hotspot from another phone or use a Wi-Fi network.
+
+## Install
+
+**iSH** — paste and press Return:
+
+```sh
+wget -qO- https://raw.githubusercontent.com/thinhphoenix/siboot/main/ish/install.sh | sh
+```
+
+**a-Shell or a-Shell mini** — paste and press Return:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/thinhphoenix/siboot/main/ashell/install.sh | sh
+```
+
+Where `raw.githubusercontent.com` is blocked, the same scripts are mirrored by jsDelivr:
+
+```sh
+# iSH
+wget -qO- https://fastly.jsdelivr.net/gh/thinhphoenix/siboot@main/ish/install.sh | sh
+# a-Shell / a-Shell mini
+curl -fsSL https://fastly.jsdelivr.net/gh/thinhphoenix/siboot@main/ashell/install.sh | sh
+```
+
+The line installs siboot, checks its SHA-256, and starts it. Later, type `siboot` in the terminal.
+
+## Turn on Loopback (WireGuard)
+
+siboot reaches the iPhone's own developer services through a VPN that hands connections for `10.7.0.1` back to the iPhone. This fork uses WireGuard:
+
+1. Install **WireGuard** from the App Store.
+2. In siboot's **Turn on Loopback** popup (or Settings › iPhone › **Set up Loopback**), tap **Save Loopback.conf**.
+3. In WireGuard, tap **+ → Create from file or archive**, pick `Loopback.conf` from Files, and turn on the tunnel.
+4. Go back to siboot.
+
+Notes:
+
+- WireGuard works only while **siboot is running**: siboot answers the tunnel itself at `127.0.0.1:51820`.
+- **iSH:** set Location for iSH to **Always** so it keeps running behind Safari and Settings.
+- **a-Shell / a-Shell mini:** a Picture in Picture keeps it running while you pair.
+- iOS connects **one VPN at a time**. Do not enable Clash Mi, Clash Meta, another proxy VPN, or a second WireGuard tunnel at the same time.
+- Join **Wi-Fi**. WireGuard stops in Airplane Mode, so mobile data needs a Wi-Fi hotspot or, later, a different loopback.
+
+## Use it
+
+1. **Run siboot** with the install line above (or type `siboot`). Tap **Allow** when the terminal asks for the local network.
+2. **Pair the first time only.** Tap **Start pairing**. In **Settings › Privacy & Security › Developer Mode**, scroll to the bottom, tap **Pair with siboot**, and enter your passcode and the 6-digit code siboot shows. Go back to the terminal.
+3. **Sign in** with your Apple Account email, password and verification code. siboot keeps the sign-in token Apple returns, never the password.
+4. **Install:** AltStore Classic is the first choice on the Install tab. Tap **Install AltStore**. If you have your own IPA, switch the picker to **Custom .ipa** and pick it from Files or paste its link.
+5. **Trust it** the first time in Settings › General › VPN & Device Management.
+6. **Open AltStore.** siboot has written `Documents/ALTPairingFile.plist` into AltStore's container. In AltStore, continue with **Remote AltServer**; it uses the pairing file siboot left. If AltStore's Remote AltServer does not work with the current loopback, keep using **My Apps › Refresh** in siboot for the apps siboot installed.
+
+A free Apple Account's apps expire after **7 days**; **My Apps › Refresh** renews them. A paid developer team's apps last a year.
+
+## Commands
+
+| Command | What it does |
+| --- | --- |
+| `siboot` | Opens siboot (or shows the page of the one already running). |
+| `siboot refresh` | Refreshes every app siboot installed and answers in one line, for Shortcuts. |
+| `siboot refresh BUNDLE-ID` | Refreshes one app by its bundle ID. |
+| `siboot openjit APP` | Opens an app with JIT attached (optional script: detach, universal, legacy, geode, macios). |
+| `siboot install IPA` | Signs and installs an IPA from an https link or a file, as Custom does. |
+| `siboot update` | Puts the published build in place of this one. |
+| `siboot log` | Prints siboot's log, to share when something fails. |
+| `siboot --version` | Prints its version. |
+
+## What this fork changes
+
+- **Install targets:** only **AltStore Classic** (from `https://apps.altstore.io`, 2.3 or later, which has Remote AltServer) and **Custom .ipa**. iLoader X, SideStore, LiveContainer and Madeira are not offered.
+- **Name:** "siboot X" becomes **siboot**; the command is `siboot`, state lives in `~/.siboot` (iSH) or `Documents/.siboot` (a-Shell), and exported files go to `Documents/siboot`.
+- **Loopback:** WireGuard is the documented loopback. Mobile Data Mode code is inherited from upstream but is not part of this release.
+- **Sources:** iLoader X's built-in source is gone; AltStore's source (`https://apps.altstore.io`) is suggested.
+- **Builds:** `.github/workflows/build.yml` builds both platforms, runs the test suites, and commits updated artifacts plus their SHA-256, size and version in the install scripts.
+
+## Building and testing
+
+**iSH (Rust):**
+
+```sh
+rustup target add i586-unknown-linux-musl
+cd rootshell
+cargo test --no-default-features --features ish
+cargo build --release --target i586-unknown-linux-musl --no-default-features --features ish
+cp target/i586-unknown-linux-musl/release/siboot ../ish/bin/siboot-i586
+python3 ../scripts/stamp_builds.py
+```
+
+**a-Shell (Python):**
+
+```sh
+python3 -m pip install cryptography
+python3 ashell/build.py        # builds ashell/bin/siboot.zip and updates ashell/install.sh
+cd ashell && for t in tests/test_*.py; do python3 -I "$t"; done
+```
+
+`scripts/stamp_builds.py` writes both builds' SHA-256, size (iSH) and version into `ish/install.sh` and `ashell/install.sh`. Pushing to `main` makes GitHub Actions rebuild, test and commit them.
+
+If you rename the GitHub repository or owner, update `thinhphoenix/siboot` in `ish/install.sh`, `ashell/install.sh`, `rootshell/src/update.rs`, `ashell/siboot/__init__.py`, `ashell/siboot/command.py`, this README, and the workflow does the rest.
+
+## Security
+
+- **Your Apple Account goes only to Apple.** The password is sent to Apple's sign-in and nowhere else, and is never saved.
+- **No server, no analytics.** siboot talks to Apple and to the IPA's download host (for AltStore, `apps.altstore.io`).
+- **Checked before running.** The install lines verify `siboot-i586` and `siboot.zip` against the SHA-256 they carry; `siboot update` verifies the downloaded build against the SHA-256 in the published `install.sh`.
+- **Pairing files are credentials.** Do not share a pairing file or a `.p12`.
+- **Only run siboot from this repository.** Forks can change where the Apple ID and password go.
+
+## Credits and license
+
+MIT. See the `THIRD_PARTY_NOTICES.md` files for upstream notices. Thanks to:
+
+- [siboot X](https://github.com/iamgasgass/sibootX) by iamgasgass, which this fork starts from
+- [siboot](https://github.com/FrizzleM/siboot) by FrizzleM
+- [iLoader X](https://github.com/iamgasgass/iLoaderX) and [SideInstaller](https://github.com/FrizzleM/SideInstaller)
+- [BariStore](https://github.com/barismd/BariStore), [idevice](https://github.com/jkcoxson/idevice), [StikDebug](https://github.com/StephenDev0/StikDebug)
+- AltStore Classic, [iSH](https://github.com/ish-app/ish), [a-Shell](https://github.com/holzschu/a-shell)
