@@ -84,18 +84,20 @@ export function ToolsPage({
         <h2>Tools</h2>
         <p>Pairing, certificates, sources and more.</p>
       </header>
-      <div className="tool-grid">
+      <div className="tool-grid" role="list">
         {TOOLS.map((t) => (
           <button
             key={t.id}
             type="button"
             className="tool-tile"
+            role="listitem"
             onClick={() => onNavigate(`tools/${t.id}`)}
           >
             <span className="tool-tile-icon">
               <img src={`assets/${t.art}.png`} width={44} height={44} alt="" />
             </span>
             <span className="tool-tile-name">{t.title}</span>
+            <span className="tool-tile-chevron" aria-hidden="true">›</span>
             {t.id === "sources" && updates > 0 ? (
               <span className="tool-tile-badge" aria-label={`${updates} updates`}>
                 {updates}
