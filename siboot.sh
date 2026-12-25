@@ -20,7 +20,7 @@ if [ "$TERM_PROGRAM" = "a-Shell" ]; then
   # ------------------------------------------------------------ a-Shell / mini
   # Within a-Shell's limits: no exit, no cd, no heredoc, no python3 -c (see
   # ashell/install.sh). The script runs in dash as it arrives over the pipe.
-  ASHELL_VERSION=2.10.2
+  ASHELL_VERSION=2.11.0
   ASHELL_SHA256=117043f6a0fb65dc8c644984afe455af38dd1b6bb05ad71cdc0be33936f70964
   FILE=ashell/bin/siboot.zip
   BASES="${SIBOOT_BASE:-https://raw.githubusercontent.com/$REPO/$BRANCH https://cdn.jsdelivr.net/gh/$REPO@$BRANCH https://fastly.jsdelivr.net/gh/$REPO@$BRANCH https://gcore.jsdelivr.net/gh/$REPO@$BRANCH}"
@@ -94,7 +94,7 @@ elif uname -m | grep -Eq '^(i[3-6]86|x86)$'; then
   # Where ish/bin/siboot-i586 comes from (the binary's own update reads REPO
   # and BRANCH too), tried in order: GitHub, then jsDelivr's CDNs. Whichever
   # answers, the copy has to match ISH_SHA256, so a mirror can't change what runs.
-  ISH_VERSION=1.9.2
+  ISH_VERSION=1.10.0
   ISH_SHA256=8004ac87b36194277650c9a63cf6bdd9604d0a1ab5ac49f219431ecde691751f
   ISH_SIZE=8461884
   SOURCES="https://raw.githubusercontent.com/$REPO/$BRANCH/ish

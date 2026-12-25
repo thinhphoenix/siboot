@@ -22,7 +22,7 @@
 # (siboot/ashell.py). Pasted anywhere else (Open Minis, a computer), the line
 # installs nothing and says where siboot runs (as BariStore 1.3.0's does).
 SHA256=117043f6a0fb65dc8c644984afe455af38dd1b6bb05ad71cdc0be33936f70964
-VERSION=2.10.2
+VERSION=2.11.0
 BRANCH=main
 FILE=ashell/bin/siboot.zip
 BASES="${SIBOOT_BASE:-https://raw.githubusercontent.com/thinhphoenix/siboot/$BRANCH https://cdn.jsdelivr.net/gh/thinhphoenix/siboot@$BRANCH https://fastly.jsdelivr.net/gh/thinhphoenix/siboot@$BRANCH https://gcore.jsdelivr.net/gh/thinhphoenix/siboot@$BRANCH}"

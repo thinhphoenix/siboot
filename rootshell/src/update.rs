@@ -127,7 +127,7 @@ pub async fn run(progress: &dyn Fn(String)) -> Result<String, String> {
             let _ = std::fs::set_permissions(&staged, std::fs::Permissions::from_mode(0o755));
         }
         crate::rootshell::files::replace(&staged, &exe).map_err(|e| format!("Couldn't replace {}: {e}", exe.display()))?;
-        return Ok("Updated. Type siboot to open the new one.".into());
+        return Ok("Updated. Close siboot and type siboot to open the new one.".into());
     }
     Err(format!("Couldn't update siboot ({last}). Try again in a few minutes."))
 }
