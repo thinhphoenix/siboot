@@ -3061,3 +3061,115 @@ body,
   font-size: 16px;
   font-weight: 500;
 }
+/* ============================================================
+   AltStore native finish — standard iOS tab bar, borderless
+   grouped lists, plain text row actions. No pills, no lens.
+   ============================================================ */
+.group,
+.tool-grid {
+  background: #1c1c1e !important;
+  border: 0 !important;
+  border-radius: 10px;
+  box-shadow: none !important;
+}
+
+.section-header {
+  font-size: 13px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--sib-secondary);
+}
+
+/* Row actions: plain blue text like AltStore / Settings, no pill fills. */
+.app .row-app > .lg-button:not([data-destructive]) {
+  background-color: transparent !important;
+  color: #0a84ff !important;
+  border-radius: 8px;
+  height: 44px;
+  padding: 0 8px;
+  box-shadow: none !important;
+}
+
+.app .row-app > .lg-button:not([data-destructive]):not(:disabled):active {
+  background-color: rgba(255, 255, 255, 0.06) !important;
+  opacity: 1;
+}
+
+.app .row-app > .lg-button[data-destructive] {
+  background-color: transparent !important;
+  color: #ff453a !important;
+  border-radius: 8px;
+  height: 44px;
+  padding: 0 8px;
+  box-shadow: none !important;
+}
+
+.app .section-head-row .lg-button,
+.app .updates-section .section-head-row .lg-button {
+  background-color: transparent !important;
+  color: #0a84ff !important;
+  box-shadow: none !important;
+  padding-inline: 4px;
+}
+
+.icon-btn {
+  background: transparent !important;
+  color: var(--sib-secondary);
+}
+
+.icon-btn[aria-expanded="true"] {
+  background: rgba(255, 255, 255, 0.07) !important;
+  color: #f5f5f7;
+}
+
+/* Primary buttons: standard iOS prominent button. */
+.app .lg-button[data-variant="filled"] {
+  border-radius: 10px;
+}
+
+/* Standard iOS tab bar: flush to the bottom edge, no floating pill,
+   no lens blob — the selected tab is simply blue. */
+.tabbar-dock {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 0 0 env(safe-area-inset-bottom) 0;
+  background: rgba(20, 20, 22, 0.94);
+  border-top: 0.5px solid rgba(255, 255, 255, 0.12);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  backdrop-filter: blur(20px) saturate(160%);
+}
+
+.tabbar-dock .lg-tab-bar {
+  width: 100%;
+  max-width: none;
+  border: 0;
+  border-radius: 0 !important;
+  background: transparent !important;
+  background-image: none !important;
+  box-shadow: none !important;
+}
+
+.tabbar-dock .lg-tab-bar-glass,
+.tabbar-dock .lg-tab-lens,
+.tabbar-dock .lg-tab-tint,
+.tabbar-dock .lg-tab-lensed {
+  display: none !important;
+}
+
+.tabbar-dock .lg-tab {
+  color: #98989f !important;
+}
+
+.tabbar-dock .lg-tab[data-selected] {
+  color: #0a84ff !important;
+}
+
+.tabbar-dock .lg-tab-bar:not([data-away]) .lg-tab[data-selected] > .lg-tab-face {
+  color: inherit !important;
+}
+
+.content {
+  padding-bottom: calc(64px + env(safe-area-inset-bottom));
+}
