@@ -50,7 +50,7 @@ export function Card({
   className?: string;
 }) {
   return (
-    <Glass className={`group ${className}`} style={{ borderRadius: 22 }}>
+    <Glass className={`group ${className}`} style={{ borderRadius: 16 }}>
       {children}
     </Glass>
   );

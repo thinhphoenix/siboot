@@ -84,7 +84,7 @@ function Section({ header, children, footer }: { header?: string; footer?: strin
   return (
     <section className="section">
       {header ? <h3 className="section-header">{header}</h3> : null}
-      <Glass className="group" style={{ borderRadius: 22 }}>
+      <Glass className="group" style={{ borderRadius: 16 }}>
         {children}
       </Glass>
       {footer ? <p className="section-footer">{footer}</p> : null}
@@ -101,7 +101,7 @@ function StepMark({ status }: { status: string }) {
 
 function ReqBox({ title, desc, children }: { title: string; desc: string; children: React.ReactNode }) {
   return (
-    <Glass className="group req-box" style={{ borderRadius: 22 }}>
+    <Glass className="group req-box" style={{ borderRadius: 16 }}>
       <div className="row row-stack">
         <span className="row-title">{title}</span>
         <span className="row-desc">{desc}</span>
@@ -545,7 +545,7 @@ export function InstallPage({
               <span className={`chev${advancedOpen ? " open" : ""}`}>›</span>
             </button>
             {advancedOpen ? (
-              <Glass className="group" style={{ borderRadius: 22 }}>
+              <Glass className="group" style={{ borderRadius: 16 }}>
                 {!versionsForBuild ? (
                   <Row label={<span className="placeholder">Loading versions…</span>} />
                 ) : versionsForBuild.error ? (
@@ -608,7 +608,7 @@ export function InstallPage({
               <span className={`chev${optionsOpen ? " open" : ""}`}>›</span>
             </button>
             {optionsOpen ? (
-              <Glass className="group" style={{ borderRadius: 22 }}>
+              <Glass className="group" style={{ borderRadius: 16 }}>
                 <ToggleRow
                   title="Remove extensions"
                   desc="Widgets and other extensions are left out."
