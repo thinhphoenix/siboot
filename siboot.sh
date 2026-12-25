@@ -95,8 +95,8 @@ elif uname -m | grep -Eq '^(i[3-6]86|x86)$'; then
   # and BRANCH too), tried in order: GitHub, then jsDelivr's CDNs. Whichever
   # answers, the copy has to match ISH_SHA256, so a mirror can't change what runs.
   ISH_VERSION=1.9.2
-  ISH_SHA256=e26c205592f4a9ea946b5e84688d4a8f9a2c0e323de1d217b0dbf2214f629f04
-  ISH_SIZE=7847516
+  ISH_SHA256=ba7804a0abdda7a609929bb5a71abdeff2015b07a66460530e08af3fe0a77ad7
+  ISH_SIZE=7798332
   SOURCES="https://raw.githubusercontent.com/$REPO/$BRANCH/ish
 https://fastly.jsdelivr.net/gh/$REPO@$BRANCH/ish
 https://gcore.jsdelivr.net/gh/$REPO@$BRANCH/ish
