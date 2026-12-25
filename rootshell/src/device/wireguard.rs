@@ -522,7 +522,13 @@ fn bind(address: SocketAddrV4, shared: &Shared) -> Option<UdpSocket> {
     };
     // iLoader X sizes the buffers to 4 MiB; iSH takes its sockets' own
     // size (no libc here): a smaller buffer only slows a burst down.
-    if socket.set_read_timeout(Some(READ_WAIT)).is_err() {
+    // iSH can't set a socket's receive time limit: it hands the 32-bit
+    // SO_RCVTIMEO to iOS untranslated and iOS refuses it (rootshell/native.rs
+    // `readable`). `run()` waits in `readable` there; refusing it here made
+    // WireGuard never bind in iSH, silently.
+    #[cfg(not(feature = "ish"))]
+    if let Err(e) = socket.set_read_timeout(Some(READ_WAIT)) {
+        logf!("WireGuard: can't set a receive timeout on {address}: {e}");
         return None;
     }
     let mut state = shared.state.lock().unwrap_or_else(|e| e.into_inner());
