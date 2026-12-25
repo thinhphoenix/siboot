@@ -21,7 +21,7 @@ if [ "$TERM_PROGRAM" = "a-Shell" ]; then
   # Within a-Shell's limits: no exit, no cd, no heredoc, no python3 -c (see
   # ashell/install.sh). The script runs in dash as it arrives over the pipe.
   ASHELL_VERSION=2.11.0
-  ASHELL_SHA256=cac9e8a8a8681e544ab1a6dd9be18274a7fff394b96f5c3f5b91257c20b479ac
+  ASHELL_SHA256=00175d1d68c20fc92cdb4f504127df08955d2286e0367ccef0a5a25a3ca02120
   FILE=ashell/bin/siboot.zip
   BASES="${SIBOOT_BASE:-https://raw.githubusercontent.com/$REPO/$BRANCH https://cdn.jsdelivr.net/gh/$REPO@$BRANCH https://fastly.jsdelivr.net/gh/$REPO@$BRANCH https://gcore.jsdelivr.net/gh/$REPO@$BRANCH}"
   DOCS="$HOME/Documents"
@@ -95,8 +95,8 @@ elif uname -m | grep -Eq '^(i[3-6]86|x86)$'; then
   # and BRANCH too), tried in order: GitHub, then jsDelivr's CDNs. Whichever
   # answers, the copy has to match ISH_SHA256, so a mirror can't change what runs.
   ISH_VERSION=1.10.0
-  ISH_SHA256=4206371c7093c8fb62befc4675bbed1e7265e535718073495a881334fdde3e5a
-  ISH_SIZE=8474172
+  ISH_SHA256=3241a9e11b4b9fdb86b7d3316e1696a21d94f32ce08f660e3262bb7d0f9ae1a6
+  ISH_SIZE=8482364
   SOURCES="https://raw.githubusercontent.com/$REPO/$BRANCH/ish
 https://fastly.jsdelivr.net/gh/$REPO@$BRANCH/ish
 https://gcore.jsdelivr.net/gh/$REPO@$BRANCH/ish
