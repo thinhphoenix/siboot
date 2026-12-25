@@ -13,7 +13,9 @@ from .log import line as log
 
 # The official source, one tap to add.
 SUGGESTED = [
+    ("https://apps.sidestore.io", "SideStore"),
     ("https://apps.altstore.io", "AltStore"),
+    ("https://github.com/LiveContainer/LiveContainer/releases/download/1.0/apps_ss_lc.json", "LiveContainer + SideStore"),
 ]
 
 

@@ -86,10 +86,11 @@ siboot X installs [iLoader X](https://github.com/iamgasgass/iLoaderX) (a fork of
 SideInstaller) where siboot installs SideInstaller, and hands it its pairing
 and certificate where iLoader X reads them (`handoff.py`), as iLoader X for
 rootshell does. The page's garnet colours are iLoader X's (its `Theme.swift`).
-`AppLogo` is iLoader X's own logo (its `Assets.xcassets`). The rest of the art in
-`sibootx/assets/` (`SibootLogo` and the tools' tiles) is
-siboot's own, exactly as siboot has it, recoloured to iLoader X's garnet (each
-pixel's hue turned 120°, its saturation, brightness and alpha kept).
+`AppLogo` is iLoader X's own logo (its `Assets.xcassets`). `SibootLogo` and the
+tools' tiles in `sibootx/assets/` are siboot's own art as published (blue, from
+FrizzleM's siboot), except `DevicesLogo` and `ProfilesLogo` (added by siboot X):
+they are turned from siboot X's garnet back to siboot's blue (each pixel's hue
+turned 120° back, its saturation, brightness and alpha kept).
 siboot X downloads iLoader X's own releases from its GitHub releases; it
 doesn't redistribute them.
 

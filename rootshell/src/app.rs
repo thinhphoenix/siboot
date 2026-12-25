@@ -379,7 +379,7 @@ impl App {
             *i = fresh_inner();
             if let Some(stopped) = stopped_task() {
                 if stopped["tool"] == "install" {
-                    let build = Build::from_key(stopped["build"].as_str().unwrap_or("")).unwrap_or(Build::AltStore);
+                    let build = Build::from_key(stopped["build"].as_str().unwrap_or("")).unwrap_or(Build::ILoaderX);
                     i.run = Run { build: build.key().into(), name: stopped["title"].as_str().unwrap_or("").into(),
                                   steps: steps_for(build), error: stopped["error"].as_str().unwrap_or("").into(),
                                   ..Default::default() };
@@ -407,7 +407,7 @@ impl App {
     pub fn snapshot_having(&self, have: Option<u64>) -> Json {
         let rev = CATALOG_REV.load(std::sync::atomic::Ordering::Relaxed);
         let i = lock(&self.inner);
-        let choice = i.choice.clone().unwrap_or(Choice { build: Build::AltStore, channel: Channel::Stable, version: None });
+        let choice = i.choice.clone().unwrap_or(Choice { build: Build::ILoaderX, channel: Channel::Stable, version: None });
         let builds: Vec<Json> = Build::OFFERED.iter().map(|b| json!({
             "key": b.key(), "name": b.name(), "short": b.short(),
             "channels": b.channels(i.madeira_stable == Some(true)),
@@ -663,7 +663,7 @@ impl App {
             i.task = None;
         }
         if !i.run.running && (i.run.done.is_some() || !i.run.error.is_empty()) {
-            let build = Build::from_key(&i.run.build).unwrap_or(Build::AltStore);
+            let build = Build::from_key(&i.run.build).unwrap_or(Build::ILoaderX);
             i.run = Run { steps: steps_for(build), ..Default::default() };
         }
     }
@@ -1272,7 +1272,7 @@ impl App {
     pub fn load_versions(&self) {
         let (build, channel, ios) = {
             let i = lock(&self.inner);
-            let c = i.choice.clone().unwrap_or(Choice { build: Build::AltStore, channel: Channel::Stable, version: None });
+            let c = i.choice.clone().unwrap_or(Choice { build: Build::ILoaderX, channel: Channel::Stable, version: None });
             (c.build, c.channel, if i.device.ios.is_empty() { "27.0".to_string() } else { i.device.ios.clone() })
         };
         let key = format!("{}|{}", build.key(), serde_json::to_value(channel).unwrap_or_default().as_str().unwrap_or(""));
@@ -1374,7 +1374,7 @@ impl App {
         }
         let (choice, custom) = {
             let i = lock(&self.inner);
-            (i.choice.clone().unwrap_or(Choice { build: Build::AltStore, channel: Channel::Stable, version: None }),
+            (i.choice.clone().unwrap_or(Choice { build: Build::ILoaderX, channel: Channel::Stable, version: None }),
              i.custom.clone())
         };
         if choice.build == Build::Custom && custom.is_none() {
@@ -2960,7 +2960,7 @@ impl App {
             *i = Inner::default();
             i.catalog = sources::cached_catalog(); CATALOG_REV.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
             i.sources = sources::sources();
-            i.run.steps = steps_for(Build::AltStore);
+            i.run.steps = steps_for(Build::ILoaderX);
         }
         logf!("reset: siboot forgot everything; apps stay on the iPhone");
     }
@@ -3674,7 +3674,7 @@ fn fresh_inner() -> Inner {
     i.catalog = sources::cached_catalog(); CATALOG_REV.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
     i.sources = sources::sources();
     i.enterprise = crate::enterprise::kept().iter().map(|e| e.json()).collect();
-    i.run.steps = steps_for(Build::AltStore);
+    i.run.steps = steps_for(Build::ILoaderX);
     i
 }
 

@@ -1,3 +1,6 @@
 __pycache__/
 *.pyc
 /target/
+
+# React UI dependencies
+ui/node_modules/

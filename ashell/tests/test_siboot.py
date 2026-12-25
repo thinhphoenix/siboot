@@ -851,11 +851,12 @@ class Sources(unittest.TestCase):
             sources.get(http_mod.Client(timeout=10), "http://127.0.0.1:%d/" % port, "application/json")
         self.assertIn("refused", str(e.exception))
 
-    def test_sources_are_the_users_and_altstore_is_suggested(self):
+    def test_sources_are_the_users_and_defaults_are_suggested(self):
         sources.save_sources([{"url": "https://other", "name": "Other"}])
         listed = sources.sources()
         self.assertEqual([s["url"] for s in listed], ["https://other"])
-        self.assertEqual([s["name"] for s in sources.suggested(listed)], ["AltStore"])
+        self.assertEqual([s["name"] for s in sources.suggested(listed)],
+                         ["SideStore", "AltStore", "LiveContainer + SideStore"])
 
     def test_one_source_under_another_spelling(self):
         # BariStore 1.3.4: http or https, www., a trailing slash, GitHub's raw/blob/refs-heads forms are one file.
@@ -1004,6 +1005,39 @@ class Page(unittest.TestCase):
             self.assertIn(k, s)
         self.assertEqual([b["key"] for b in s["builds"]], list(catalog.OFFERED))
         self.assertEqual(len(s["run"]["steps"]), 8)
+
+    def test_the_new_page_and_its_bundle(self):
+        # The React + Glisse page and its bundle (ui/dist), when SIBOOT_UI picks it.
+        old = os.environ.get("SIBOOT_UI")
+        os.environ["SIBOOT_UI"] = "glisse"
+        try:
+            status, headers, page = self.request("GET", "/%s/" % self.key)
+            html = page.decode("utf-8")
+            self.assertEqual(status, 200)
+            self.assertIn("<title>siboot</title>", html)
+            self.assertIn("assets/app.js", html)
+            self.assertIn("assets/app.css", html)
+            self.assertIn('name="siboot-platform" content="ashell"', html)
+            self.assertIn("script-src 'self'", headers.get("Content-Security-Policy"))
+            status, headers, js = self.request("GET", "/%s/assets/app.js" % self.key)
+            self.assertEqual(status, 200)
+            self.assertIn("javascript", headers.get("Content-Type"))
+            self.assertGreater(len(js), 100000)
+            self.assertIn(b'"My Apps"', js)
+            status, headers, css = self.request("GET", "/%s/assets/app.css" % self.key)
+            self.assertEqual(status, 200)
+            self.assertIn("text/css", headers.get("Content-Type"))
+            self.assertGreater(len(css), 50000)
+            # The old page is kept as a fallback (SIBOOT_UI=legacy) until the new one is confirmed on a device.
+            os.environ["SIBOOT_UI"] = "legacy"
+            status, headers, old_page = self.request("GET", "/%s/" % self.key)
+            self.assertEqual(status, 200)
+            self.assertIn(b'<main id="view">', old_page)
+        finally:
+            if old is None:
+                os.environ.pop("SIBOOT_UI", None)
+            else:
+                os.environ["SIBOOT_UI"] = old
 
     def test_actions(self):
         self.assertEqual(self.action(action="nope")["ok"], False)

@@ -345,7 +345,7 @@ class App:
         stopped = stopped_task()
         if stopped is not None:
             if stopped.get("tool") == "install":
-                self.i["run"] = dict(self._run(catalog.from_key(stopped.get("build", "")) or catalog.ALTSTORE),
+                self.i["run"] = dict(self._run(catalog.from_key(stopped.get("build", "")) or catalog.ILOADERX),
                                      build=stopped.get("build", ""), name=stopped["title"], error=stopped["error"])
             else:
                 self.i["task"] = {"tool": stopped.get("tool") or "about", "title": stopped["title"], "status": "",
@@ -359,7 +359,7 @@ class App:
             "account": {"email": "", "team": "", "team_name": "", "free": None},
             "choice": None, "custom": None, "custom_source": None, "options": {},
             "enterprise": [], "self_update": None,
-            "run": self._run(catalog.ALTSTORE), "task": None,
+            "run": self._run(catalog.ILOADERX), "task": None,
             "question": None, "next_id": 0, "pairing": None, "versions": None, "madeira_stable": None,
             "apps": None, "profiles": None, "certs": None, "certs_xcode": 0, "targets": None, "app_ids": None, "app_ids_info": None, "jit_apps": None, "jit_txm": False,
             "lc_apps": None, "discovered": None,
@@ -421,7 +421,7 @@ class App:
                       "version": k.get("version"), "size": k.get("size")} for p, k in catalog.all_kept()]
         with self.lock:
             i = self.i
-            choice = i["choice"] or {"build": catalog.ALTSTORE, "channel": catalog.STABLE, "version": None}
+            choice = i["choice"] or {"build": catalog.ILOADERX, "channel": catalog.STABLE, "version": None}
             builds = [{"key": b, "name": catalog.NAMES[b], "short": catalog.SHORT[b],
                        "channels": catalog.channels(b, i["madeira_stable"] is True)} for b in catalog.OFFERED]
             versions = None
@@ -668,7 +668,7 @@ class App:
                 self.i["task"] = None
             r = self.i["run"]
             if not r["running"] and (r["done"] or r["error"]):
-                self.i["run"] = self._run(catalog.from_key(r["build"]) or catalog.ALTSTORE)
+                self.i["run"] = self._run(catalog.from_key(r["build"]) or catalog.ILOADERX)
 
     # ------------------------------------------------------------ the device
 
@@ -1282,7 +1282,7 @@ class App:
 
     def _choice(self):
         with self.lock:
-            return dict(self.i["choice"] or {"build": catalog.ALTSTORE, "channel": catalog.STABLE,
+            return dict(self.i["choice"] or {"build": catalog.ILOADERX, "channel": catalog.STABLE,
                                              "version": None})
 
     def load_versions(self):

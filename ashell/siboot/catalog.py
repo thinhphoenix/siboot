@@ -38,8 +38,8 @@ class CatalogError(RuntimeError):
 ILOADERX, SIDESTORE, LIVECONTAINER, MADEIRA, ALTSTORE, CUSTOM = (
     "iloaderx", "sidestore", "livecontainer", "madeira", "altstore", "custom")
 ALL = (ILOADERX, SIDESTORE, LIVECONTAINER, MADEIRA, ALTSTORE, CUSTOM)
-# What the Install tab offers: AltStore Classic and any IPA.
-OFFERED = (ALTSTORE, CUSTOM)
+# What the Install tab offers: every default app and Custom .ipa.
+OFFERED = ALL
 STABLE, NIGHTLY = "stable", "nightly"
 
 # Its full name, and what the Install button and the steps call it.

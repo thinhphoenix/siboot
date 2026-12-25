@@ -30,7 +30,9 @@ pub struct Source {
 
 /// The official sources, one tap to add.
 pub const SUGGESTED: &[(&str, &str)] = &[
+    ("https://apps.sidestore.io", "SideStore"),
     ("https://apps.altstore.io", "AltStore"),
+    ("https://github.com/LiveContainer/LiveContainer/releases/download/1.0/apps_ss_lc.json", "LiveContainer + SideStore"),
 ];
 
 /// A source's address as compared (BariStore 1.3.4): the same file under

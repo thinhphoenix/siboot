@@ -1,6 +1,6 @@
 # siboot
 
-**AltStore Classic, straight from your iPhone's terminal.** siboot pairs the iPhone with itself, signs **AltStore Classic** (the original AltStore) or any IPA with your own Apple Account, installs it on the same iPhone, and hands AltStore the pairing file it needs. No computer, no certificate, no other app to pair with.
+**Sideloading, straight from your iPhone's terminal.** siboot pairs the iPhone with itself, signs **iLoader X, SideStore, LiveContainer + SideStore, Madeira, AltStore Classic or any IPA** with your own Apple Account, installs it on the same iPhone, and hands it what it needs (pairing file, certificate, anisette). No computer, no certificate, no other app to pair with.
 
 siboot is a personal fork of [iamgasgass/sibootX](https://github.com/iamgasgass/sibootX) (MIT), which is a fork of [siboot by FrizzleM](https://github.com/FrizzleM/siboot). Its page follows the design of [iLoader X](https://github.com/iamgasgass/iLoaderX), which is a fork of [SideInstaller](https://github.com/FrizzleM/SideInstaller).
 
@@ -74,9 +74,9 @@ Notes:
 1. **Run siboot** with the install line above (or type `siboot`). Tap **Allow** when the terminal asks for the local network.
 2. **Pair the first time only.** Tap **Start pairing**. In **Settings › Privacy & Security › Developer Mode**, scroll to the bottom, tap **Pair with siboot**, and enter your passcode and the 6-digit code siboot shows. Go back to the terminal.
 3. **Sign in** with your Apple Account email, password and verification code. siboot keeps the sign-in token Apple returns, never the password.
-4. **Install:** AltStore Classic is the first choice on the Install tab. Tap **Install AltStore**. If you have your own IPA, switch the picker to **Custom .ipa** and pick it from Files or paste its link.
+4. **Install:** pick the app on the Install tab — **iLoader X, SideStore, LiveContainer + SideStore, Madeira, AltStore Classic** or **Custom .ipa** (Files or a link) — and tap **Install**.
 5. **Trust it** the first time in Settings › General › VPN & Device Management.
-6. **Open AltStore.** siboot has written `Documents/ALTPairingFile.plist` into AltStore's container. In AltStore, continue with **Remote AltServer**; it uses the pairing file siboot left. If AltStore's Remote AltServer does not work with the current loopback, keep using **My Apps › Refresh** in siboot for the apps siboot installed.
+6. **Open the app you installed.** It is handed what it needs: iLoader X is paired and gets siboot's certificate; SideStore and LiveContainer + SideStore get the pairing file, anisette server and certificate; AltStore Classic gets `Documents/ALTPairingFile.plist` for Remote AltServer. For AltStore, if Remote AltServer does not work with the current loopback, keep using **My Apps › Refresh** in siboot for the apps siboot installed.
 
 A free Apple Account's apps expire after **7 days**; **My Apps › Refresh** renews them. A paid developer team's apps last a year.
 
@@ -95,14 +95,27 @@ A free Apple Account's apps expire after **7 days**; **My Apps › Refresh** ren
 
 ## What this fork changes
 
-- **Install targets:** only **AltStore Classic** (from `https://apps.altstore.io`, 2.3 or later, which has Remote AltServer) and **Custom .ipa**. iLoader X, SideStore, LiveContainer and Madeira are not offered.
+- **Install targets:** the same default apps as siboot X — **iLoader X, SideStore, LiveContainer + SideStore, Madeira, AltStore Classic** — and **Custom .ipa**.
 - **One installer:** `siboot.sh` in the repository root detects iSH, a-Shell or a-Shell mini and installs the right build.
 - **Name:** "siboot X" becomes **siboot**; the command is `siboot`, state lives in `~/.siboot` (iSH) or `Documents/.siboot` (a-Shell), and exported files go to `Documents/siboot`.
 - **Loopback:** WireGuard is the documented loopback. Mobile Data Mode code is inherited from upstream but is not part of this release.
-- **Sources:** iLoader X's built-in source is gone; AltStore's source (`https://apps.altstore.io`) is suggested.
+- **Sources:** iLoader X's built-in source is gone; SideStore's, AltStore's and LiveContainer + SideStore's sources are suggested, and any AltSource can be added.
 - **Builds:** `.github/workflows/build.yml` builds both platforms, runs the test suites, and commits updated artifacts plus their SHA-256, size and version in the install scripts.
 
 ## Building and testing
+
+**UI (React + Glisse):** the frontend lives in `ui/`. It is bundled with **Bun's built-in bundler** (`Bun.build` in `ui/build.ts`) — no Vite or standalone esbuild dependency. `bun run build` writes `ui/dist/app.js` and `ui/dist/app.css`, copies them into `ashell/siboot/assets/` (packed into the Python zip) and Rust embeds them with `include_bytes!`.
+
+```sh
+cd ui
+bun install
+bun run typecheck
+bun run build      # ui/dist + ashell/siboot/assets/app.{js,css}
+bun run preview    # mock-state preview on http://127.0.0.1:8788 (also /ashell)
+                   # /demo/<name> shows popup states: signin, code, choice, pairq, paircode, pairwait, loopback, rundone, runerror, mobile (add -ashell for a-Shell)
+```
+
+The new React + Glisse page is the default (iSH and a-Shell). Set `SIBOOT_UI=legacy` (or `old` / `0` / `false`) to serve the old `web.html` page as a fallback; it stays until the new page has been checked on a real iPhone. The new page uses its own CSP (`script-src 'self'`, no inline script); styles may be inline for Glisse.
 
 **iSH (Rust):**
 

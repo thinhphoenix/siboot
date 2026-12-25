@@ -37,6 +37,47 @@ use crate::{logf, rt};
 const PAGE: &str = include_str!("web.html");
 const CSP: &str = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; \
                    img-src 'self' data: blob: https:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+/// The React + Glisse bundle (`ui/dist`), the default page; `SIBOOT_UI=legacy` serves the old page.
+const APP_JS: &[u8] = include_bytes!("../../ui/dist/app.js");
+const APP_CSS: &[u8] = include_bytes!("../../ui/dist/app.css");
+const CSP_APP: &str = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; \
+                       img-src 'self' data: blob: https:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
+
+/// Whether to serve the React + Glisse page rather than the legacy page.
+/// The new page is the default; `SIBOOT_UI=legacy` (or old/0/false) falls back.
+fn new_ui() -> bool {
+    !matches!(
+        std::env::var("SIBOOT_UI").map(|v| v.trim().to_ascii_lowercase()).as_deref(),
+        Ok("legacy") | Ok("old") | Ok("0") | Ok("false")
+    )
+}
+
+/// The shell page for the React bundle; the platform is read from the meta tag.
+fn ui_page(platform: &str) -> String {
+    format!(r##"<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#05060c">
+<meta name="siboot-platform" content="{platform}">
+<link rel="icon" href="assets/SibootLogo.png?v=2">
+<link rel="apple-touch-icon" href="assets/SibootLogo.png?v=2">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="siboot">
+<title>siboot</title>
+<link rel="stylesheet" href="assets/app.css">
+<script type="module" src="assets/app.js"></script>
+</head>
+<body>
+<div id="root"></div>
+</body>
+</html>
+"##)
+}
 /// iLoader X's art.
 const ART: &[(&str, &[u8])] = &[
     ("SibootLogo", include_bytes!("../assets/art/SibootLogo.png")),
@@ -198,9 +239,20 @@ pub async fn serve(app: App, listener: TcpListener, key: String) {
 }
 
 async fn respond(stream: &mut TcpStream, status: &str, kind: &str, body: &[u8], cache: &str) -> std::io::Result<()> {
+    respond_csp(stream, status, kind, body, cache, CSP).await
+}
+
+async fn respond_csp(
+    stream: &mut TcpStream,
+    status: &str,
+    kind: &str,
+    body: &[u8],
+    cache: &str,
+    csp: &str,
+) -> std::io::Result<()> {
     let mut out = format!(
         "HTTP/1.1 {status}\r\nContent-Type: {kind}\r\nContent-Length: {}\r\nCache-Control: {cache}\r\n\
-         Content-Security-Policy: {CSP}\r\nX-Content-Type-Options: nosniff\r\nReferrer-Policy: no-referrer\r\n\
+         Content-Security-Policy: {csp}\r\nX-Content-Type-Options: nosniff\r\nReferrer-Policy: no-referrer\r\n\
          Connection: close\r\n\r\n",
         body.len()
     ).into_bytes();
@@ -303,7 +355,20 @@ async fn handle(mut stream: TcpStream, app: App) -> std::io::Result<()> {
     }
     body.truncate(length);
     match (method.as_str(), route) {
-        ("GET", "/") => respond(&mut stream, "200 OK", "text/html; charset=utf-8", PAGE.as_bytes(), "no-store").await,
+        ("GET", "/") => {
+            if new_ui() {
+                let page = ui_page("ish");
+                respond_csp(&mut stream, "200 OK", "text/html; charset=utf-8", page.as_bytes(), "no-store", CSP_APP).await
+            } else {
+                respond(&mut stream, "200 OK", "text/html; charset=utf-8", PAGE.as_bytes(), "no-store").await
+            }
+        }
+        ("GET", "/assets/app.js") => {
+            respond_csp(&mut stream, "200 OK", "text/javascript; charset=utf-8", APP_JS, "no-store", CSP_APP).await
+        }
+        ("GET", "/assets/app.css") => {
+            respond_csp(&mut stream, "200 OK", "text/css; charset=utf-8", APP_CSS, "no-store", CSP_APP).await
+        }
         ("GET", r) if r.starts_with("/assets/") => {
             let name = r.trim_start_matches("/assets/").trim_end_matches(".png");
             match ART.iter().find(|(n, _)| *n == name) {
@@ -831,6 +896,21 @@ mod tests {
         assert!(certificate_link("password=x").is_none());
         assert!(certificate_link("data=%%%").is_none());
         assert_eq!(percent_decode("a%2Bb%zz%4"), b"a+b%zz%4");
+    }
+
+    #[test]
+    fn the_new_page_and_its_bundle_are_served() {
+        let page = ui_page("ish");
+        assert!(page.contains("<title>siboot</title>"));
+        assert!(page.contains("assets/app.js"));
+        assert!(page.contains("assets/app.css"));
+        assert!(page.contains("name=\"siboot-platform\" content=\"ish\""));
+        assert!(page.contains("SibootLogo.png?v=2"));
+        assert!(CSP_APP.contains("script-src 'self'"));
+        assert!(APP_JS.len() > 100_000);
+        assert!(APP_CSS.len() > 50_000);
+        let js = std::str::from_utf8(APP_JS).unwrap();
+        assert!(js.contains("My Apps"));
     }
 
     #[test]

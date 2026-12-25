@@ -30,6 +30,17 @@ jobs:
       - name: Install Python dependencies
         run: python3 -m pip install --upgrade pip cryptography pillow
 
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Build UI bundle
+        working-directory: ui
+        run: |
+          bun install --frozen-lockfile
+          bun run typecheck
+          bun run build
+
       - name: Rust tests (iSH)
         working-directory: rootshell
         run: cargo test --no-default-features --features ish

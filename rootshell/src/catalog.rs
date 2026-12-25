@@ -88,8 +88,8 @@ const ALTSTORE_OLDEST: [u64; 3] = [2, 3, 0];
 impl Build {
     pub const ALL: [Build; 6] = [Build::ILoaderX, Build::SideStore, Build::LiveContainer, Build::Madeira,
                                  Build::AltStore, Build::Custom];
-    /// What the Install tab offers: AltStore Classic and any IPA.
-    pub const OFFERED: [Build; 2] = [Build::AltStore, Build::Custom];
+    /// What the Install tab offers: every build, as siboot X has them.
+    pub const OFFERED: [Build; 6] = Build::ALL;
 
     pub fn key(self) -> &'static str {
         match self {

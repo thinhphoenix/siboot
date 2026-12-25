@@ -10,6 +10,7 @@ which checks every download against them. Then checks the zip imports.
 import hashlib
 import os
 import re
+import shutil
 import subprocess
 import sys
 import zipfile
@@ -18,7 +19,17 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 PACKAGE = os.path.join(HERE, "siboot")
 OUT = os.path.join(HERE, "bin", "siboot.zip")
 INSTALL = os.path.join(HERE, "install.sh")
+UI_DIST = os.path.join(os.path.dirname(HERE), "ui", "dist")
 DATE = (2026, 1, 1, 0, 0, 0)
+
+
+def sync_ui_assets():
+    """Copies the built React + Glisse bundle (ui/dist) into the package."""
+    for name in ("app.js", "app.css"):
+        src = os.path.join(UI_DIST, name)
+        if not os.path.isfile(src):
+            sys.exit("missing UI bundle: %s (run `bun run build` in ui/)" % src)
+        shutil.copyfile(src, os.path.join(PACKAGE, "assets", name))
 
 
 def files():
@@ -76,6 +87,7 @@ def check():
 
 
 if __name__ == "__main__":
+    sync_ui_assets()
     sha, size = build()
     v = version()
     stamp(sha, v)

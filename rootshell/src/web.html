@@ -6,8 +6,8 @@
 <meta name="referrer" content="no-referrer">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#14060a">
-<link rel="icon" href="assets/SibootLogo.png">
-<link rel="apple-touch-icon" href="assets/SibootLogo.png">
+<link rel="icon" href="assets/SibootLogo.png?v=2">
+<link rel="apple-touch-icon" href="assets/SibootLogo.png?v=2">
 <!-- Full screen (Settings › Appearance): added to the Home Screen, the page opens as a web app of its own,
      without Safari's bars, as BariStore's Home Screen icon opens full screen. -->
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -583,7 +583,7 @@ function dotLine(text, tone) {
 
 function brand(art, title, accessory, subtitle) {
   return h('header', {class: 'brand'},
-    h('img', {class: 'tile', src: art.includes('/') ? art : 'assets/' + art + '.png', alt: '', width: 72, height: 72}),
+    h('img', {class: 'tile', src: art.includes('/') ? art : 'assets/' + art + '.png' + (art === 'SibootLogo' ? '?v=2' : ''), alt: '', width: 72, height: 72}),
     h('div', {class: 'titles'}, h('h1', null, title), subtitle && h('p', {class: 'sub'}, subtitle), accessory));
 }
 
@@ -1054,7 +1054,7 @@ function render() {
     fill('grid', J([S.updates.length]), toolGrid);
   } else if (r === 'about') {
     fill('top', targetSig(), topBar);
-    fill('header', 'header', () => brand('SibootLogo', 'siboot', null, 'AltStore, from a terminal'));
+    fill('header', 'header', () => brand('SibootLogo', 'siboot', null, 'sideloading, from a terminal'));
     fill('body', J([S.version, taskFor('about'), busy()]), aboutBody);
     fill('footer', 'footer', () => h('p', {class: 'footer'}, 'by iamgasgass'));
   } else if (r.startsWith('tools/sources/')) {
@@ -1248,6 +1248,11 @@ function appCard() {
   }
   if (b.key === 'custom') {
     kids.push(importControl());
+    // BariStore's Install to LiveContainer: siboot hands LiveContainer the file (iSH keeps running behind it,
+    // with its location).
+    if (S.custom) kids.push(h('div', {class: 'btns'}, secondary('Install to LiveContainer',
+      () => act('lc_install_local', {name: S.custom.name}), {icon: 'share', disabled: busy() || S.run.running})),
+      taskBox('lc'));
   }
   else if (b.channels.length > 1) {
     const at = Math.max(0, b.channels.indexOf(S.choice.channel));
@@ -1823,6 +1828,9 @@ function certsBody() {
       meta('A .p12 exported where it signs (siboot or BariStore on your iPad, iLoader X, SideStore…): siboot ' +
            'signs with it too, so neither revokes the other’s.'),
       secondary('Import a certificate (.p12)', importCert, {icon: 'file', disabled: busy()})),
+    card(sectionTitle('seal', 'SideStore’s certificate'),
+      meta('Sign with SideStore’s certificate so neither app revokes the other’s.'),
+      secondary('Use SideStore’s certificate', askSideStore, {icon: 'seal', disabled: busy()})),
   ];
 }
 
@@ -2130,6 +2138,7 @@ function jitBody() {
             S.jit_txm ? jitScriptPick(a) : h('div', {class: 'meta'}, 'Attached, then let go')),
           secondary('Enable JIT', () => act('jit', {bundle_id: a.bundle_id, name: a.name}), {small: true, icon: 'bolt', disabled: busy()}))))
         : meta('No app here can use JIT. Apps siboot installs can.'))),
+    lcJitCard(),
   ];
 }
 /** Tools › JIT › In LiveContainer: LiveContainer's apps, read in its own Documents (its hidden and locked ones, and
@@ -2242,8 +2251,11 @@ function sourceAppBody(key) {
           h('div', {class: 'meta'}, [fmtDay(v.date), fmtSize(v.size), v.source, v.min_os && 'iOS ' + v.min_os + '+'].filter(Boolean).join(' · ')),
           v.warning && h('div', {class: 'meta warning'}, v.warning)),
         h('div', {class: 'btns col'}, secondary('Get', () => act('source_get', {key, index: i}), {small: true, disabled: busy()}),
-          false && secondary('To LiveContainer', () => act('lc_install', {key, index: i, name: a.name}), {small: true, disabled: busy()})))))
+          secondary('To LiveContainer', () => act('lc_install', {key, index: i, name: a.name}), {small: true, disabled: busy()})))))
       : meta('No versions listed.')),
+    taskBox('lc'),
+    meta('To LiveContainer: LiveContainer installs it inside itself (no App ID, no signing here); it gets this ' +
+         'source in its Sources first when it hasn’t got it.'),
   ];
 }
 
@@ -2256,21 +2268,21 @@ function aboutBody() {
   const credit = (name, what, url) => h('div', {class: 'row', 'data-k': name}, h('div', {class: 'grow text'}, h('div', {class: 'strong'}, name),
     h('div', {class: 'meta'}, what)), url && h('a', {href: url, target: '_blank', rel: 'noopener noreferrer', 'aria-label': name}, icon('out', 'accent')));
   return [
-    card(h('p', null, 'siboot installs AltStore Classic or any IPA on this iPhone, with no computer, and has ' +
-                      'tools for pairing, certificates, refresh and JIT.'),
+    card(h('p', null, 'siboot installs iLoader X, SideStore, LiveContainer + SideStore, Madeira, AltStore Classic or ' +
+                      'any IPA on this iPhone, with no computer, and has pairing, certificate, refresh and JIT tools.'),
       meta((IN_ISH() ? 'It runs in iSH and shows this page in Safari. Keep Location for iSH on Always so it keeps running. '
                      : 'It runs in rootshell and shows this page in Safari. Keep rootshell’s Location Diary Mode on so it keeps running. '))),
     card(sectionTitle('about', 'siboot ' + S.version), taskBox('about'),
       h('div', {class: 'btns'}, secondary('Check for updates', () => act('update'), {icon: 'refresh', disabled: busy()}))),
     card(sectionTitle('heart', 'Thanks to'), h('div', {class: 'rows'},
       credit('siboot X', 'What siboot is a fork of, by iamgasgass (MIT)', 'https://github.com/iamgasgass/sibootX'),
-      credit('iLoader X', 'The design siboot’s page follows', 'https://github.com/iamgasgass/iLoaderX'),
+      credit('iLoader X', 'The app siboot installs first', 'https://github.com/iamgasgass/iLoaderX'),
       credit('siboot', 'What siboot is a fork of, by FrizzleM (MIT)', 'https://github.com/FrizzleM/siboot'),
       credit('SideInstaller', 'What iLoader X is a fork of, by FrizzleM', 'https://github.com/FrizzleM/SideInstaller'),
       credit('BariStore', 'The a-Shell and rootshell engine (MIT)', 'https://github.com/barismd/BariStore'),
       credit('idevice', 'Device protocols (MIT)', 'https://github.com/jkcoxson/idevice'),
       credit('StikDebug', 'JIT', 'https://github.com/StephenDev0/StikDebug'),
-      credit('AltStore', 'The app siboot installs first', 'https://altstore.io'),
+      credit('SideStore, LiveContainer, AltStore, Madeira', 'The apps siboot installs', null),
       IN_ISH() ? credit('iSH', 'The terminal siboot runs in', 'https://github.com/ish-app/ish')
                : credit('rootshell', 'The terminal siboot runs in', null))),
   ];
@@ -2471,8 +2483,12 @@ function settingsBody() {
         cmdRow('siboot refresh BUNDLE-ID', 'Refreshes one app (its bundle id, as My Apps shows it).'),
         cmdRow('siboot openjit APP', 'Opens an app with JIT (APP: its bundle id, as My Apps shows it); a script ' +
                'name after it (detach, universal, legacy, geode or macios) picks the script.'),
+        cmdRow('siboot openjit lc APP', 'Opens an app inside LiveContainer with JIT (APP: its identifier, as Tools › JIT › ' +
+               'In LiveContainer shows it); a script name after it picks the script.'),
         cmdRow('siboot install IPA', 'Signs and installs an IPA, by its https link or a file, as the Install tab’s ' +
                'Custom with the install options kept.'),
+        cmdRow('siboot install IPA --lc', 'Hands the IPA to LiveContainer instead (a link or a file). LiveContainer ' +
+               'opens from this page, so siboot must be running.'),
         cmdRow('siboot update', 'Puts the published build in place of this one.'),
         cmdRow('siboot log', 'Prints siboot’s log, to share when something goes wrong.'),
         cmdRow('siboot --version', 'Its version.'))),
@@ -2709,7 +2725,7 @@ async function saveFile(f) {
 
 function popup({art, icon: ic, tone, title, body, actions}) {
   return h('div', {class: 'popup'},
-    h('div', {class: 'head'}, art && h('img', {src: art.includes('/') ? art : 'assets/' + art + '.png', alt: ''}),
+    h('div', {class: 'head'}, art && h('img', {src: art.includes('/') ? art : 'assets/' + art + '.png' + (art === 'SibootLogo' ? '?v=2' : ''), alt: ''}),
       ic && icon(ic, tone || 'accent'), h('h2', null, title)),
     body, h('div', {class: 'actions'}, actions));
 }

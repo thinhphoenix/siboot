@@ -48,6 +48,38 @@ from .log import line as log
 CSP = ("default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; "
        "img-src 'self' data: blob: https:; media-src 'self' blob: mediastream:; base-uri 'none'; form-action 'none'; "
        "frame-ancestors 'none'")
+CSP_APP = ("default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; "
+           "img-src 'self' data: blob: https:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
+# The shell page for the React + Glisse bundle (ui/dist), the default; SIBOOT_UI=legacy serves the old page.
+UI_PAGE = """<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#05060c">
+<meta name="siboot-platform" content="__SIBOOT_PLATFORM__">
+<link rel="icon" href="assets/SibootLogo.png?v=2">
+<link rel="apple-touch-icon" href="assets/SibootLogo.png?v=2">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="siboot">
+<title>siboot</title>
+<link rel="stylesheet" href="assets/app.css">
+<script type="module" src="assets/app.js"></script>
+</head>
+<body>
+<div id="root"></div>
+</body>
+</html>
+"""
+
+
+def new_ui():
+    """Whether to serve the React + Glisse page rather than the legacy page.
+    The new page is the default; SIBOOT_UI=legacy (or old/0/false) falls back."""
+    return os.environ.get("SIBOOT_UI", "").strip().lower() not in ("legacy", "old", "0", "false")
 # iLoader X's art.
 ART = ("SibootLogo", "AppLogo", "SideStoreLogo", "LiveContainerLogo", "MadeiraLogo", "AltStoreLogo", "AppsLogo",
        "CertsLogo", "EntitlementsLogo", "JITLogo", "PairingLogo", "SourcesLogo", "DownloadsLogo", "DevicesLogo", "ProfilesLogo")
@@ -142,14 +174,14 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self, fmt, *args):
         pass
 
-    def _send(self, code, body=b"", kind="text/plain", cache="no-store", extra=()):
+    def _send(self, code, body=b"", kind="text/plain", cache="no-store", extra=(), csp=None):
         body = body.encode() if isinstance(body, str) else body
         try:
             self.send_response(code)
             self.send_header("Content-Type", kind)
             self.send_header("Content-Length", str(len(body)))
             self.send_header("Cache-Control", cache)
-            self.send_header("Content-Security-Policy", CSP)
+            self.send_header("Content-Security-Policy", csp or CSP)
             self.send_header("X-Content-Type-Options", "nosniff")
             self.send_header("Referrer-Policy", "no-referrer")
             for k, v in extra:
@@ -209,7 +241,16 @@ class Handler(BaseHTTPRequestHandler):
         web = self.server.web
         app = web.app
         if route == "/":
+            if new_ui():
+                return self._send(200, UI_PAGE.replace("__SIBOOT_PLATFORM__", "ashell"), "text/html; charset=utf-8",
+                                  csp=CSP_APP)
             return self._send(200, pkgutil.get_data(__package__, "web.html"), "text/html; charset=utf-8")
+        if route == "/assets/app.js":
+            return self._send(200, pkgutil.get_data(__package__, "assets/app.js"), "text/javascript; charset=utf-8",
+                              csp=CSP_APP)
+        if route == "/assets/app.css":
+            return self._send(200, pkgutil.get_data(__package__, "assets/app.css"), "text/css; charset=utf-8",
+                              csp=CSP_APP)
         if route.startswith("/assets/"):
             name = route[len("/assets/"):].removesuffix(".png")
             if name not in ART:
