@@ -12,6 +12,7 @@ jobs:
   build:
     if: github.event_name == 'workflow_dispatch' || !contains(github.event.head_commit.message, '[skip ci]')
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     concurrency:
       group: build-publish-${{ github.ref }}
       cancel-in-progress: false
@@ -42,9 +43,15 @@ jobs:
 
       - name: Python tests (a-Shell)
         working-directory: ashell
+        env:
+          PYTHONUNBUFFERED: '1'
         run: |
           set -e
-          for t in tests/test_*.py; do python3 -I "$t"; done
+          for t in tests/test_*.py; do
+            echo "::group::$t"
+            timeout 240 python3 -I "$t"
+            echo "::endgroup::"
+          done
 
       - name: Build a-Shell package
         run: python3 ashell/build.py
