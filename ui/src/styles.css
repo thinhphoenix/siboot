@@ -2934,3 +2934,130 @@ body,
   font-size: 14px;
   color: var(--sib-blue);
 }
+/* ============================================================
+   AltStore finish — system blue primary, grouped lists on black
+   ============================================================ */
+.group,
+.tool-grid {
+  background: #1c1c1e !important;
+  border-color: rgba(255, 255, 255, 0.06);
+  border-radius: 14px;
+}
+
+.page-title h2 {
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.section-header {
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: var(--sib-secondary);
+}
+
+/* Primary actions: AltStore blue, never white. */
+.app .lg-button[data-variant="filled"] {
+  background-color: #0a84ff !important;
+  color: #fff !important;
+  height: 44px;
+  border-radius: 12px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.app .lg-button[data-variant="filled"]:not(:disabled):hover {
+  background-color: #1493ff !important;
+}
+
+.app .lg-button[data-variant="filled"]:not(:disabled):active {
+  background-color: #0071e3 !important;
+  opacity: 1;
+}
+
+.app .lg-button[data-variant="filled"]:disabled {
+  background-color: #2c2c2e !important;
+  color: #98989f !important;
+}
+
+.install-action .lg-button {
+  height: 50px;
+  border-radius: 14px;
+  font-size: 16px;
+}
+
+/* Row actions (Update / Refresh / Get / Write / Use): soft blue pills. */
+.app .row-app > .lg-button:not([data-destructive]) {
+  background-color: rgba(10, 132, 255, 0.16) !important;
+  color: #5eb1ff !important;
+  border-radius: 999px;
+  height: 32px;
+  padding: 0 14px;
+  box-shadow: none !important;
+}
+
+.app .row-app > .lg-button:not([data-destructive]):not(:disabled):active {
+  background-color: rgba(10, 132, 255, 0.28) !important;
+  opacity: 1;
+}
+
+.app .row-app > .lg-button[data-destructive] {
+  background-color: rgba(255, 69, 58, 0.14) !important;
+  color: #ff6961 !important;
+  border-radius: 999px;
+  height: 32px;
+  padding: 0 14px;
+}
+
+/* Larger app icons, AltStore list rhythm. */
+.row-app {
+  min-height: 64px;
+}
+
+.row-app .appicon,
+.row-app .remote-icon-fallback {
+  width: 52px !important;
+  height: 52px !important;
+  border-radius: 12px;
+}
+
+.row-app .row-title {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.icon-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #2c2c2e;
+  color: var(--sib-secondary);
+}
+
+.icon-btn[aria-expanded="true"] {
+  background: #2c2c2e;
+  color: #f5f5f7;
+}
+
+/* Keep the floating bar, solid and quiet. */
+.tabbar-dock .lg-tab-bar {
+  background: #1c1c1e !important;
+}
+
+.tool-tile {
+  min-height: 60px;
+  padding: 10px 14px;
+}
+
+.tool-tile-icon,
+.tool-tile-icon img {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+}
+
+.tool-tile-name {
+  font-size: 16px;
+  font-weight: 500;
+}
