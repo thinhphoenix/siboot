@@ -118,7 +118,7 @@ python3 ../scripts/stamp_builds.py
 **a-Shell (Python):**
 
 ```sh
-python3 -m pip install cryptography
+python3 -m pip install cryptography pillow
 python3 ashell/build.py        # builds ashell/bin/siboot.zip and updates ashell/install.sh
 cd ashell && for t in tests/test_*.py; do python3 -I "$t"; done
 ```

@@ -20,7 +20,7 @@ The shared `siboot.sh` at the repository root detects iSH, a-Shell and a-Shell m
 ## Build and test
 
 ```sh
-python3 -m pip install cryptography
+python3 -m pip install cryptography pillow
 python3 ashell/build.py
 cd ashell && for t in tests/test_*.py; do python3 -I "$t"; done
 ```

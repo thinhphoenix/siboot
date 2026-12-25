@@ -28,7 +28,7 @@ jobs:
           python-version: '3.14'
 
       - name: Install Python dependencies
-        run: python3 -m pip install --upgrade pip cryptography
+        run: python3 -m pip install --upgrade pip cryptography pillow
 
       - name: Rust tests (iSH)
         working-directory: rootshell
