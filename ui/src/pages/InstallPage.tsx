@@ -11,6 +11,15 @@ import { TaskBox } from "../TaskBox";
 import { ImportPairingButton, pairingFileHelp } from "./tools/AppsPairingViews";
 import { LinkIcon, ShareIcon } from "../icons";
 
+const ART: Record<string, string> = {
+  iloaderx: "AppLogo",
+  sidestore: "SideStoreLogo",
+  livecontainer: "LiveContainerLogo",
+  madeira: "MadeiraLogo",
+  altstore: "AltStoreLogo",
+  custom: "DownloadsLogo",
+};
+
 const DEFAULT_OPTIONS: Record<string, any> = {
   remove_extensions: false,
   main_profile: true,
@@ -75,7 +84,7 @@ function Section({ header, children, footer }: { header?: string; footer?: strin
   return (
     <section className="section">
       {header ? <h3 className="section-header">{header}</h3> : null}
-      <Glass className="group" style={{ borderRadius: 16 }}>
+      <Glass className="group" style={{ borderRadius: 22 }}>
         {children}
       </Glass>
       {footer ? <p className="section-footer">{footer}</p> : null}
@@ -92,7 +101,7 @@ function StepMark({ status }: { status: string }) {
 
 function ReqBox({ title, desc, children }: { title: string; desc: string; children: React.ReactNode }) {
   return (
-    <Glass className="group req-box" style={{ borderRadius: 16 }}>
+    <Glass className="group req-box" style={{ borderRadius: 22 }}>
       <div className="row row-stack">
         <span className="row-title">{title}</span>
         <span className="row-desc">{desc}</span>
@@ -434,6 +443,13 @@ export function InstallPage({
             disabled={busy}
             onClick={() => chooseBuild(b.key)}
           >
+            <img
+              className="appicon"
+              src={`assets/${ART[String(b.key)] || "DownloadsLogo"}.png`}
+              width={38}
+              height={38}
+              alt=""
+            />
             <span className="row-label">{b.name}</span>
             {b.key === selectedKey ? <Check className="row-check" /> : null}
           </button>
@@ -529,7 +545,7 @@ export function InstallPage({
               <span className={`chev${advancedOpen ? " open" : ""}`}>›</span>
             </button>
             {advancedOpen ? (
-              <Glass className="group" style={{ borderRadius: 16 }}>
+              <Glass className="group" style={{ borderRadius: 22 }}>
                 {!versionsForBuild ? (
                   <Row label={<span className="placeholder">Loading versions…</span>} />
                 ) : versionsForBuild.error ? (
@@ -592,7 +608,7 @@ export function InstallPage({
               <span className={`chev${optionsOpen ? " open" : ""}`}>›</span>
             </button>
             {optionsOpen ? (
-              <Glass className="group" style={{ borderRadius: 16 }}>
+              <Glass className="group" style={{ borderRadius: 22 }}>
                 <ToggleRow
                   title="Remove extensions"
                   desc="Widgets and other extensions are left out."

@@ -116,7 +116,7 @@ export function App() {
               <span className={`dot ${status.tone}`} />
               <span>{status.text}</span>
             </span>
-            <Button icon={<GearIcon />} aria-label="Settings" onClick={() => setSettingsOpen(true)} />
+            <Button size="md" className="topbar-gear" icon={<GearIcon />} aria-label="Settings" onClick={() => setSettingsOpen(true)} />
           </div>
         </header>
 
