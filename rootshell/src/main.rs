@@ -767,16 +767,17 @@ fn first_start() {
 /// A port no program on the iPhone listens on: the last one while it's
 /// free, so a page left open in Safari finds siboot again.
 fn free_port(saved: Option<u16>) -> u16 {
+    // Linux guests (Swipterm, UTM SE): SIBOOT_PORT, else the last port,
+    // else 49200, so UTM's port forwarding names it once. The bind below
+    // says if it is taken.
+    if cfg!(feature = "linux") {
+        return std::env::var("SIBOOT_PORT").ok().and_then(|s| s.trim().parse::<u16>().ok())
+            .filter(|p| *p != 62078)
+            .or(saved.filter(|p| *p != 62078))
+            .unwrap_or(49200);
+    }
     if let Some(p) = saved.filter(|p| !net::in_use(*p)) {
         return p;
-    }
-    // Linux guests (Swipterm, UTM SE): 49200 unless SIBOOT_PORT says
-    // otherwise, so UTM's port forwarding can name it once.
-    if cfg!(feature = "linux") {
-        let want = std::env::var("SIBOOT_PORT").ok().and_then(|s| s.trim().parse::<u16>().ok()).unwrap_or(49200);
-        if want != 62078 && !net::in_use(want) {
-            return want;
-        }
     }
     loop {
         let p = 49200 + rand::random::<u16>() % 12000;
