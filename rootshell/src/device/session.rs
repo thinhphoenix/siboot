@@ -249,6 +249,27 @@ pub async fn vpn_up(tries: u32, log: bool) -> bool {
         return up;
     }
     let host = override_endpoint().map_or_else(|| LOOPBACK.to_string(), |(h, _)| h);
+    // Linux guests (Swipterm, UTM SE): a listener of siboot's own in the
+    // guest is not on the iPhone's loopback, and Swipterm's port mirroring
+    // of an ephemeral port finishes after the echo's wait. Dial the device's
+    // lockdownd at 10.7.0.1:62078 instead: it answers through LocalDevVPN,
+    // or through WireGuard and siboot's server, exactly when the loopback is
+    // on.
+    #[cfg(feature = "linux")]
+    if override_endpoint().is_none() {
+        for at in 0..tries {
+            if at > 0 {
+                rt::time::sleep(Duration::from_millis(300)).await;
+            }
+            if crate::net::tcp_reaches(LOOPBACK, super::lockdown::PORT, Duration::from_millis(1200)).await {
+                return true;
+            }
+        }
+        if log {
+            logf!("device: {LOOPBACK}:{} didn't answer: the loopback isn't on", super::lockdown::PORT);
+        }
+        return false;
+    }
     for at in 0..tries {
         if at > 0 {
             rt::time::sleep(Duration::from_millis(300)).await;

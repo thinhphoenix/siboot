@@ -19,7 +19,7 @@ set -eu
 REPO=thinhphoenix/siboot
 BRANCH=main
 # The version bin/siboot-i586 is (My Apps › Updates compares its own with it).
-VERSION=1.11.1
+VERSION=1.11.2
 SOURCES="https://raw.githubusercontent.com/$REPO/$BRANCH/ish
 https://fastly.jsdelivr.net/gh/$REPO@$BRANCH/ish
 https://gcore.jsdelivr.net/gh/$REPO@$BRANCH/ish

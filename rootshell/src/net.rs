@@ -267,6 +267,31 @@ pub async fn tcp_echo(host: &str, wait: Duration) -> io::Result<bool> {
     }
 }
 
+/// Whether a TCP connection to `host`:`port` is accepted within `wait`.
+/// A Linux guest's loopback check: the device's own lockdownd (10.7.0.1:62078)
+/// answers through LocalDevVPN, or through WireGuard and siboot's server.
+/// The guest's own ephemeral listener is no good for the echo check: it is
+/// not on the iPhone's loopback, and mirroring it out takes longer than the
+/// check waits.
+#[cfg(feature = "linux")]
+pub async fn tcp_reaches(host: &str, port: u16, wait: std::time::Duration) -> bool {
+    use std::net::{IpAddr, SocketAddr, TcpStream};
+    let Ok(ip) = host.parse::<IpAddr>() else { return false };
+    let (tx, rx) = std::sync::mpsc::channel();
+    let _ = std::thread::Builder::new().name("tcp-reaches".into()).spawn(move || {
+        let _ = tx.send(TcpStream::connect_timeout(&SocketAddr::new(ip, port), wait).is_ok());
+    });
+    loop {
+        match rx.try_recv() {
+            Ok(ok) => return ok,
+            Err(std::sync::mpsc::TryRecvError::Empty) => {
+                crate::rt::time::sleep(std::time::Duration::from_millis(20)).await;
+            }
+            Err(std::sync::mpsc::TryRecvError::Disconnected) => return false,
+        }
+    }
+}
+
 /// A UDP socket, used as BSD's are, each call blocking: the mDNS
 /// announcements and the look at what they bring back.
 pub struct UdpSocket {
