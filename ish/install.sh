@@ -27,7 +27,7 @@ https://cdn.jsdelivr.net/gh/$REPO@$BRANCH/ish"
 SOURCES="${SIBOOT_BASE:-$SOURCES}"
 # Of bin/siboot-i586, updated with it: a download that doesn't match (an
 # error page, a cut-off transfer, a stale mirror) is never run.
-SHA256=3eb7e30130e93be6ff1b306c52b229c359004e8e169764b0b10ba295f83ba8a4
+SHA256=5ceb58d54ce20012a4ef3c54277d03d24367ba6dd15389f704fd7c51d393c9d4
 SIZE=8465980
 
 DIR="$HOME/.siboot/bin"

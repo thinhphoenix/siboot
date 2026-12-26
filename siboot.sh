@@ -97,7 +97,7 @@ elif uname -m | grep -Eq '^(i[3-6]86|x86)$'; then
   # and BRANCH too), tried in order: GitHub, then jsDelivr's CDNs. Whichever
   # answers, the copy has to match ISH_SHA256, so a mirror can't change what runs.
   ISH_VERSION=1.11.2
-  ISH_SHA256=3eb7e30130e93be6ff1b306c52b229c359004e8e169764b0b10ba295f83ba8a4
+  ISH_SHA256=5ceb58d54ce20012a4ef3c54277d03d24367ba6dd15389f704fd7c51d393c9d4
   ISH_SIZE=8465980
   SOURCES="https://raw.githubusercontent.com/$REPO/$BRANCH/ish
 https://fastly.jsdelivr.net/gh/$REPO@$BRANCH/ish
@@ -184,10 +184,10 @@ elif [ "$(uname -s)" = "Linux" ] && uname -m | grep -Eq '^(aarch64|arm64|x86_64|
   # REPO and BRANCH too). Whichever mirror answers, the copy has to match its
   # SHA-256, so a mirror can't change what runs.
   LINUX_VERSION=1.11.2
-  LINUX_AARCH64_SHA256=641894602c4141b243707f53aeb17e9002c52570a552d9afe47ddb7f99be0105
-  LINUX_AARCH64_SIZE=7569600
-  LINUX_X86_64_SHA256=1147a75baff3ce1720d847c62ff59218964c29ab100df5cdc636fb94c5ca20ce
-  LINUX_X86_64_SIZE=8926376
+  LINUX_AARCH64_SHA256=24e96d68b5c89ca04207024a466eb39254e0db4b522f187dc3b989a8c26d473f
+  LINUX_AARCH64_SIZE=7575200
+  LINUX_X86_64_SHA256=a2f103a94b43216609bddebab6a64cc8a2708151de315bbc399dc7fd60290056
+  LINUX_X86_64_SIZE=8932456
   case "$(uname -m)" in
     aarch64 | arm64) ARCH=aarch64; LINUX_SHA256=$LINUX_AARCH64_SHA256; LINUX_SIZE=$LINUX_AARCH64_SIZE ;;
     *) ARCH=x86_64; LINUX_SHA256=$LINUX_X86_64_SHA256; LINUX_SIZE=$LINUX_X86_64_SIZE ;;
