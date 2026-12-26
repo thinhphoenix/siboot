@@ -182,7 +182,7 @@ mod tests {
 
     #[test]
     fn the_checksum_comes_from_install_sh() {
-        let sha = "0df7d98d7c39e14053b8219eafd74b69deda73781930aae7e6a029adca91280";
+        let sha = "0df7d98d7c39e14053b8219eafd74b69deda737819a30aae7e6a029adca91280";
         let prefix = if cfg!(feature = "linux") {
             if cfg!(target_arch = "aarch64") { "AARCH64_SHA256" } else { "X86_64_SHA256" }
         } else {
