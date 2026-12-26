@@ -59,8 +59,8 @@ jobs:
       - name: Build Linux binaries (Swipterm, UTM SE)
         working-directory: rootshell
         run: |
-          cargo build --release --target aarch64-unknown-linux-musl --no-default-features --features linux
-          cargo build --release --target x86_64-unknown-linux-musl --no-default-features --features linux
+          RUSTFLAGS="-C linker=rust-lld" cargo build --release --target aarch64-unknown-linux-musl --no-default-features --features linux
+          RUSTFLAGS="-C linker=rust-lld" cargo build --release --target x86_64-unknown-linux-musl --no-default-features --features linux
           mkdir -p ../linux/bin
           cp target/aarch64-unknown-linux-musl/release/siboot ../linux/bin/siboot-aarch64
           cp target/x86_64-unknown-linux-musl/release/siboot ../linux/bin/siboot-x86_64
