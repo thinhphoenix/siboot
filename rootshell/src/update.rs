@@ -188,13 +188,11 @@ mod tests {
         } else {
             "SHA256"
         };
-        assert_eq!(super::published_sha256(&format!("# x
-{prefix}={sha}
-FILE=x")).as_deref(), Some(sha));
+        let script = ["# x", &format!("{prefix}={sha}"), "FILE=x"].join("\n");
+        assert_eq!(super::published_sha256(&script).as_deref(), Some(sha));
         assert_eq!(super::published_sha256(&format!("{prefix}=nope")), None);
-        assert_eq!(super::published_version("x
-VERSION=1.2.0
-SHA256=").as_deref(), Some("1.2.0"));
+        let version_script = ["x", "VERSION=1.2.0", "SHA256="].join("\n");
+        assert_eq!(super::published_version(&version_script).as_deref(), Some("1.2.0"));
     }
 
     /// install.sh says which version it installs: siboot compares its own
