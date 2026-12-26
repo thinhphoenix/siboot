@@ -25,7 +25,7 @@ REPO=thinhphoenix/siboot
 BRANCH=main
 # The version linux/bin/siboot-<arch> is (My Apps › Updates compares its own
 # with it).
-VERSION=1.11.0
+VERSION=1.11.1
 SOURCES="https://raw.githubusercontent.com/$REPO/$BRANCH/linux
 https://fastly.jsdelivr.net/gh/$REPO@$BRANCH/linux
 https://gcore.jsdelivr.net/gh/$REPO@$BRANCH/linux

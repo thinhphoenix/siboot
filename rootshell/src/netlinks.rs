@@ -221,7 +221,15 @@ fn read_links() -> Links {
         }
     };
     let addr = v4.map(IpAddr::V4).or(v6.map(IpAddr::V6));
-    Links { online: addr.is_some(), wifi: if addr.is_some() { guess(v4, v6) } else { None }, addr }
+    // A Linux guest (Swipterm, UTM SE) reaches the network through its own
+    // NAT: Swipterm hands out 100.115.92.2, inside the carrier range 100.64/10
+    // guess() reads as mobile data, and UTM SE 10.0.2.x. That address says
+    // nothing of the iPhone's Wi-Fi, so it is left untold, not guessed.
+    #[cfg(feature = "linux")]
+    let wifi = None;
+    #[cfg(not(feature = "linux"))]
+    let wifi = if addr.is_some() { guess(v4, v6) } else { None };
+    Links { online: addr.is_some(), wifi, addr }
 }
 
 /// Tests: `links` says `l` (None: the real one again).
@@ -466,7 +474,14 @@ fn one_way_out() -> bool {
     false
 }
 
-#[cfg(not(target_arch = "wasm32"))]
+/// In a Linux guest every destination shares the guest's one default route,
+/// VPN or not: that says nothing of a full-tunnel VPN on the iPhone.
+#[cfg(feature = "linux")]
+fn one_way_out() -> bool {
+    false
+}
+
+#[cfg(all(not(target_arch = "wasm32"), not(feature = "linux")))]
 #[cfg_attr(test, allow(dead_code))]
 fn one_way_out() -> bool {
     match (route_source("1.1.1.1:53".parse().unwrap()), route_source("10.7.0.1:62078".parse().unwrap())) {

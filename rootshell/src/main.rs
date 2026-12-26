@@ -670,6 +670,22 @@ fn open_page(url: &str) {
     say(url);
 }
 
+/// In Swipterm, asks its host command to forward siboot's page and WireGuard
+/// ports to the iPhone's loopback when the session's automatic port mirroring
+/// hasn't: `swipterm port forward 49200/tcp 51820/udp`. Does nothing where
+/// the command doesn't exist (UTM SE, a plain Linux machine).
+#[cfg(feature = "linux")]
+fn forward_ports(page: u16) {
+    std::thread::spawn(move || {
+        let _ = std::process::Command::new("swipterm")
+            .args(["port", "forward", &format!("{page}/tcp"), "51820/udp"])
+            .stdin(std::process::Stdio::null())
+            .stdout(std::process::Stdio::null())
+            .stderr(std::process::Stdio::null())
+            .status();
+    });
+}
+
 /// Opens the page from a Linux terminal (Swipterm's Ghostty, UTM SE's
 /// console): an OSC 8 link the terminal opens in Safari, the address as
 /// OSC 52 for a terminal that takes clipboard writes, and the URL whole.
@@ -837,6 +853,8 @@ async fn open() -> i32 {
         say(&style(DIM, if serving { "  (siboot answers DNS meanwhile)" } else { "  (no DNS until you do)" }));
         say("");
     }
+    #[cfg(feature = "linux")]
+    forward_ports(running.port);
     logf!("siboot {} starting on port {} in {}", env!("CARGO_PKG_VERSION"), running.port, rootshell::HOST);
     open_page(&running.url());
     say("");

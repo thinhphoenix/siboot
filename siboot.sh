@@ -96,7 +96,7 @@ elif uname -m | grep -Eq '^(i[3-6]86|x86)$'; then
   # Where ish/bin/siboot-i586 comes from (the binary's own update reads REPO
   # and BRANCH too), tried in order: GitHub, then jsDelivr's CDNs. Whichever
   # answers, the copy has to match ISH_SHA256, so a mirror can't change what runs.
-  ISH_VERSION=1.11.0
+  ISH_VERSION=1.11.1
   ISH_SHA256=9b4059c5b6fa67e97d0a3a7bda7310bd3da0b034a9bc8da7c2782017ec111079
   ISH_SIZE=8465980
   SOURCES="https://raw.githubusercontent.com/$REPO/$BRANCH/ish
@@ -183,7 +183,7 @@ elif [ "$(uname -s)" = "Linux" ] && uname -m | grep -Eq '^(aarch64|arm64|x86_64|
   # Where linux/bin/siboot-<arch> comes from (the binary's own update reads
   # REPO and BRANCH too). Whichever mirror answers, the copy has to match its
   # SHA-256, so a mirror can't change what runs.
-  LINUX_VERSION=1.11.0
+  LINUX_VERSION=1.11.1
   LINUX_AARCH64_SHA256=6433cd4c2c78c40610136f561c930771f06360c4305ae157b3cd8e0caa9ba194
   LINUX_AARCH64_SIZE=7532032
   LINUX_X86_64_SHA256=7734a5a4b4aaf6cf6351f83a22aa687016b1761ad8bf2363c238f156e66d815a
