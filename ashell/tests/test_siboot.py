@@ -1007,7 +1007,7 @@ class Page(unittest.TestCase):
         self.assertEqual(len(s["run"]["steps"]), 8)
 
     def test_the_new_page_and_its_bundle(self):
-        # The React + Glisse page and its bundle (ui/dist), when SIBOOT_UI picks it.
+        # The React page and its bundle (ui/dist), when SIBOOT_UI picks it.
         old = os.environ.get("SIBOOT_UI")
         os.environ["SIBOOT_UI"] = "glisse"
         try:
@@ -1027,7 +1027,7 @@ class Page(unittest.TestCase):
             status, headers, css = self.request("GET", "/%s/assets/app.css" % self.key)
             self.assertEqual(status, 200)
             self.assertIn("text/css", headers.get("Content-Type"))
-            self.assertGreater(len(css), 50000)
+            self.assertGreater(len(css), 20000)
             # The old page is kept as a fallback (SIBOOT_UI=legacy) until the new one is confirmed on a device.
             os.environ["SIBOOT_UI"] = "legacy"
             status, headers, old_page = self.request("GET", "/%s/" % self.key)

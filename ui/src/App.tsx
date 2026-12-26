@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Button, Spinner } from "glisse";
+import { Button, Spinner } from "./ui";
 import { MemoTabBar } from "./controls";
 import type { SibootState } from "./api";
 import { AppsIcon, GearIcon, InfoIcon, InstallIcon, ToolsIcon } from "./icons";
@@ -97,7 +97,7 @@ export function App() {
 
   return (
     <div className="app" data-theme="dark">
-      <div className="backdrop" data-glisse-backdrop="" aria-hidden="true" />
+      <div className="backdrop" aria-hidden="true" />
 
       <div className="shell">
         <header className="topbar">

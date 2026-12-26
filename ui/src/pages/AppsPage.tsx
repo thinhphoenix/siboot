@@ -6,7 +6,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { Button, Glass, Switch } from "glisse";
+import { Button, Glass, Switch } from "../ui";
 import type { SibootState } from "../api";
 import { runAct } from "../actions";
 import { MemoSegmented } from "../controls";
@@ -137,7 +137,7 @@ export function UpdatesCard({
           </Button>
         ) : null}
       </div>
-      <Glass className="group" style={{ borderRadius: 16 }}>
+      <Glass className="group">
         {updates.length || selfUpdate ? (
           <>
             {selfUpdate ? (
@@ -228,7 +228,7 @@ function TrackPicker({
     : [];
   const key = channels.join("\n");
   // Keep the items array and callback stable across the 1.5 s poll: a fresh
-  // one makes Glisse's SegmentedControl re-render and its thumb jitter.
+  // one makes the segmented control re-render needlessly.
   const items = useMemo(
     () => channels.map((t) => ({ value: t, label: t ? cap(t) : "Stable" })),
     [key],
@@ -445,7 +445,7 @@ function AppIdsView({
     return (
       <>
         <TaskBox state={state} tool="entitlements" refresh={refresh} onNavigate={onNavigate} />
-        <Glass className="group" style={{ borderRadius: 16 }}>
+        <Glass className="group">
           <div className="row">
             <span className="row-label row-desc">
               Each app you install, and each extension it keeps, takes an App ID.
@@ -480,7 +480,7 @@ function AppIdsView({
             <span className="tag">{`${String(info.left ?? "")} of ${String(info.max ?? "")} left`}</span>
           ) : null}
         </div>
-        <Glass className="group" style={{ borderRadius: 16 }}>
+        <Glass className="group">
           {rows.length ? (
             rows.map((a, i) => {
               const id = String(a.identifier || a.name || i);
@@ -638,7 +638,7 @@ export function AppsPage({
           {!paired ? (
             installed.length ? (
               <section className="section refresh-section">
-                <Glass className="group" style={{ borderRadius: 16 }}>
+                <Glass className="group">
                   <div className="row">
                     <span className="row-label row-desc">
                       Pair this iPhone again to see the apps siboot installed.
@@ -653,7 +653,7 @@ export function AppsPage({
               </section>
             ) : (
               <section className="section">
-                <Glass className="group" style={{ borderRadius: 16 }}>
+                <Glass className="group">
                   <div className="row">
                     <span className="row-label row-desc">
                       Apps siboot installs show up here, with how long they have left.
@@ -669,7 +669,7 @@ export function AppsPage({
             )
           ) : mine == null ? (
             <section className="section">
-              <Glass className="group" style={{ borderRadius: 16 }}>
+              <Glass className="group">
                 <div className="row">
                   <span className="row-label row-desc">{lasts}</span>
                 </div>
@@ -686,7 +686,7 @@ export function AppsPage({
             </section>
           ) : mine.length === 0 ? (
             <section className="section">
-              <Glass className="group" style={{ borderRadius: 16 }}>
+              <Glass className="group">
                 <div className="row">
                   <span className="row-label row-desc">
                     None of the apps siboot installed is on this iPhone.
@@ -709,7 +709,7 @@ export function AppsPage({
             <>
               <UpdatesCard state={state} busy={busy} refresh={refresh} />
               <section className="section">
-                <Glass className="group" style={{ borderRadius: 16 }}>
+                <Glass className="group">
                   <div className="group-actions">
                     <Button
                       variant="filled"
@@ -731,7 +731,7 @@ export function AppsPage({
                 <p className="section-footer">{lasts}</p>
               </section>
               <section className="section">
-                <Glass className="group app-list" style={{ borderRadius: 16 }}>
+                <Glass className="group app-list">
                   {mine.map((a) => (
                     <AppRow
                       key={String(a.bundle_id)}

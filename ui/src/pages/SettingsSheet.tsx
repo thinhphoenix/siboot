@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Button, Sheet, Switch } from "glisse";
+import { Button, Sheet, Switch } from "../ui";
 import { act, type ActionResult, type SibootState } from "../api";
 import { runAct, showToast } from "../actions";
 import { cap, fmtDate, hostOf, mbText } from "../format";

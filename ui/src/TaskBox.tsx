@@ -1,4 +1,4 @@
-import { Button, Glass, Progress, Spinner } from "glisse";
+import { Button, Glass, Progress, Spinner } from "./ui";
 import type { SibootState } from "./api";
 import { runAct } from "./actions";
 import { CheckIcon, ChevronRightIcon, CloseIcon, WarnIcon } from "./icons";
@@ -32,7 +32,7 @@ export function TaskBox({
   if (t.running) {
     const stoppable = STOPPABLE.includes(tool);
     return (
-      <Glass className="group task-box" style={{ borderRadius: 16 }}>
+      <Glass className="group task-box">
         <div className="task-row">
           <span className="task-icon accent">
             <Spinner size="sm" aria-label="Working" />
@@ -58,7 +58,7 @@ export function TaskBox({
 
   const ok = !t.error;
   return (
-    <Glass className="group task-box" style={{ borderRadius: 16 }}>
+    <Glass className="group task-box">
       <div className="task-row">
         <span className={`task-icon ${ok ? "good" : "bad"}`}>
           {ok ? <CheckIcon /> : <WarnIcon />}

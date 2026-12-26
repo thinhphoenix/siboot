@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Button, Spinner } from "glisse";
+import { Button, Spinner } from "../../ui";
 import type { SibootState } from "../../api";
 import { runAct, showToast } from "../../actions";
 import { cap, fmtDay, fmtSize, hostOf } from "../../format";

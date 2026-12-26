@@ -37,13 +37,13 @@ use crate::{logf, rt};
 const PAGE: &str = include_str!("web.html");
 const CSP: &str = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; \
                    img-src 'self' data: blob: https:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
-/// The React + Glisse bundle (`ui/dist`), the default page; `SIBOOT_UI=legacy` serves the old page.
+/// The React bundle (`ui/dist`), the default page; `SIBOOT_UI=legacy` serves the old page.
 const APP_JS: &[u8] = include_bytes!("../../ui/dist/app.js");
 const APP_CSS: &[u8] = include_bytes!("../../ui/dist/app.css");
 const CSP_APP: &str = "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; \
                        img-src 'self' data: blob: https:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'";
 
-/// Whether to serve the React + Glisse page rather than the legacy page.
+/// Whether to serve the React page rather than the legacy page.
 /// The new page is the default; `SIBOOT_UI=legacy` (or old/0/false) falls back.
 fn new_ui() -> bool {
     !matches!(
@@ -908,7 +908,7 @@ mod tests {
         assert!(page.contains("SibootLogo.png?v=2"));
         assert!(CSP_APP.contains("script-src 'self'"));
         assert!(APP_JS.len() > 100_000);
-        assert!(APP_CSS.len() > 50_000);
+        assert!(APP_CSS.len() > 20_000);
         let js = std::str::from_utf8(APP_JS).unwrap();
         assert!(js.contains("My Apps"));
     }
