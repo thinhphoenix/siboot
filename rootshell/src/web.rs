@@ -811,6 +811,16 @@ async fn action(app: &App, r: &Value) -> Value {
             });
             json!({"ok": true})
         }
+        "restart" => {
+            // `siboot update` put a new build in place: hand over to it.
+            logf!("restart from the page (update)");
+            rt::spawn(async {
+                rt::time::sleep(Duration::from_millis(300)).await;
+                crate::rootshell::osc::say("siboot updated; starting it.");
+                crate::state::end(crate::update::UPDATED);
+            });
+            json!({"ok": true})
+        }
         _ => json!({"ok": false, "message": format!("siboot doesn't know “{a}”.")}),
     }
 }

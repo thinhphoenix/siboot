@@ -692,10 +692,22 @@ impl App {
     }
 
     /// About › Check for updates: the published build put in place of this
-    /// one, which runs the next time siboot is opened.
+    /// one. The running siboot then ends with `update::UPDATED` so the
+    /// `siboot` command starts again into the new build; the page sees the
+    /// new boot id and reloads.
     pub async fn update_siboot(&self) -> Result<String, String> {
         let app = self.clone();
-        crate::update::run(&move |line| app.status(line)).await
+        let result = crate::update::run(&move |line| app.status(line)).await?;
+        if result == "Updated." {
+            logf!("update: starting again into the new build");
+            rt::spawn(async {
+                rt::time::sleep(Duration::from_millis(800)).await;
+                crate::rootshell::osc::say("siboot updated; starting it.");
+                state::end(crate::update::UPDATED);
+            });
+            return Ok("Updated. Starting the new build…".into());
+        }
+        Ok(result)
     }
 
     async fn check_route(&self) -> Result<(), &'static str> {

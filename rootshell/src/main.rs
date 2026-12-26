@@ -253,6 +253,9 @@ fn main() -> ExitCode {
             match update::run(&|line| say(&line)).await {
                 Ok(msg) => {
                     say(&msg);
+                    if msg == "Updated." && !restart_running().await {
+                        say("Type siboot to open the new build.");
+                    }
                     ExitCode::SUCCESS
                 }
                 Err(e) => {
@@ -595,6 +598,27 @@ async fn answers(r: &Running) -> bool {
         Ok(reply) => reply.status().is_success(),
         Err(_) => false,
     }
+}
+
+/// Tells a running siboot to start again into the build just put in place
+/// (its `siboot` command restarts it on `update::UPDATED`). False when none
+/// is running or it doesn't answer.
+async fn restart_running() -> bool {
+    let Some(r) = Running::load() else { return false };
+    if !answers(&r).await {
+        return false;
+    }
+    let client = http::Client::builder().timeout(Duration::from_secs(4)).fresh_connections().build();
+    let posted = client
+        .post(format!("{}api/action", r.url()))
+        .json(&json!({"action": "restart"}))
+        .send()
+        .await;
+    let restarted = matches!(&posted, Ok(reply) if reply.status().is_success());
+    if restarted {
+        say("siboot is starting again into the new build.");
+    }
+    restarted
 }
 
 /// `siboot.wasm --join …`, which the `siboot` command runs first while
