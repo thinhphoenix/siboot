@@ -23,7 +23,7 @@ if [ "$TERM_PROGRAM" = "a-Shell" ]; then
   # Within a-Shell's limits: no exit, no cd, no heredoc, no python3 -c (see
   # ashell/install.sh). The script runs in dash as it arrives over the pipe.
   ASHELL_VERSION=2.11.0
-  ASHELL_SHA256=fd70f68c0b977bfa73cbb88c3739dbbc74ae03f16227c8175c6bce80b6e84c39
+  ASHELL_SHA256=659b46381da4443d845edff6032fcdc3b5046bb63eaf8fd5780afa83ff7e1ae4
   FILE=ashell/bin/siboot.zip
   BASES="${SIBOOT_BASE:-https://raw.githubusercontent.com/$REPO/$BRANCH https://cdn.jsdelivr.net/gh/$REPO@$BRANCH https://fastly.jsdelivr.net/gh/$REPO@$BRANCH https://gcore.jsdelivr.net/gh/$REPO@$BRANCH}"
   DOCS="$HOME/Documents"
@@ -97,7 +97,7 @@ elif uname -m | grep -Eq '^(i[3-6]86|x86)$'; then
   # and BRANCH too), tried in order: GitHub, then jsDelivr's CDNs. Whichever
   # answers, the copy has to match ISH_SHA256, so a mirror can't change what runs.
   ISH_VERSION=1.11.0
-  ISH_SHA256=2cd838a2a2e2f80b054f1e5d49e368f07ec37d8f807b3cd8fb5b55544e34f28a
+  ISH_SHA256=280e1e1b8e6be0239c983f9a116afb6f0ffeed4b37afa407a7bafc1ad053f922
   ISH_SIZE=8465980
   SOURCES="https://raw.githubusercontent.com/$REPO/$BRANCH/ish
 https://fastly.jsdelivr.net/gh/$REPO@$BRANCH/ish
@@ -184,10 +184,10 @@ elif [ "$(uname -s)" = "Linux" ] && uname -m | grep -Eq '^(aarch64|arm64|x86_64|
   # REPO and BRANCH too). Whichever mirror answers, the copy has to match its
   # SHA-256, so a mirror can't change what runs.
   LINUX_VERSION=1.11.0
-  LINUX_AARCH64_SHA256=0000000000000000000000000000000000000000000000000000000000000000
-  LINUX_AARCH64_SIZE=0
-  LINUX_X86_64_SHA256=0000000000000000000000000000000000000000000000000000000000000000
-  LINUX_X86_64_SIZE=0
+  LINUX_AARCH64_SHA256=f7de5569e5579f010325641a72bc0aac6775b32c939586f73b7fc1da5838ecc5
+  LINUX_AARCH64_SIZE=7532688
+  LINUX_X86_64_SHA256=9c0d956f63b4f27101543f6fa304b499dea691bfa99c7dadac0714ebd7f8d022
+  LINUX_X86_64_SIZE=8882824
   case "$(uname -m)" in
     aarch64 | arm64) ARCH=aarch64; LINUX_SHA256=$LINUX_AARCH64_SHA256; LINUX_SIZE=$LINUX_AARCH64_SIZE ;;
     *) ARCH=x86_64; LINUX_SHA256=$LINUX_X86_64_SHA256; LINUX_SIZE=$LINUX_X86_64_SIZE ;;
