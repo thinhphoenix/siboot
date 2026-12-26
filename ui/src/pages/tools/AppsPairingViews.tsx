@@ -53,25 +53,26 @@ export function AppsView({
 
       <Section
         footer="Apps on a free Apple ID expire after 7 days."
-      >
-        <div className="group-actions">
-          <Button
-            variant="filled"
-            icon={<RefreshIcon />}
-            disabled={busy || !installed.length}
-            style={{ flex: "1 1 auto" }}
-            onClick={() => void runAct("refresh", undefined, refresh)}
-          >
-            {installed.length ? "Refresh all" : "Refresh"}
-          </Button>
-          <Button
-            disabled={busy}
-            onClick={() => void runAct("apps", undefined, refresh)}
-          >
-            {apps ? "Reload" : "Load apps"}
-          </Button>
-        </div>
-      </Section>
+        actions={
+          <>
+            <Button
+              variant="filled"
+              icon={<RefreshIcon />}
+              disabled={busy || !installed.length}
+              style={{ flex: "1 1 auto" }}
+              onClick={() => void runAct("refresh", undefined, refresh)}
+            >
+              {installed.length ? "Refresh all" : "Refresh"}
+            </Button>
+            <Button
+              disabled={busy}
+              onClick={() => void runAct("apps", undefined, refresh)}
+            >
+              {apps ? "Reload" : "Load apps"}
+            </Button>
+          </>
+        }
+      />
 
       {apps ? (
         <Section header="APPS">
@@ -196,40 +197,41 @@ export function ProfilesView({
 
       <Section
         footer="Every app installed with an Apple ID leaves a provisioning profile on the iPhone, and it stays after the app is deleted or refreshed. Remove the ones no app needs."
-      >
-        <div className="group-actions">
-          <Button
-            disabled={busy}
-            onClick={() => void runAct("profiles", undefined, refresh)}
-          >
-            {ps ? "Reload" : "Load profiles"}
-          </Button>
-          {ps && gone.length > 0 ? (
+        actions={
+          <>
             <Button
-              destructive
               disabled={busy}
-              onClick={() =>
-                showLocalPopup({
-                  title: `Remove ${gone.length} profile${gone.length === 1 ? "" : "s"}?`,
-                  ok: "Remove",
-                  danger: true,
-                  message:
-                    "Expired ones, ones no app on the iPhone uses, and ones a newer profile replaces. Every app keeps opening.",
-                  onok: () => {
-                    void runAct(
-                      "remove_profiles",
-                      { uuids: gone.map((p) => p.uuid) },
-                      refresh,
-                    );
-                  },
-                })
-              }
+              onClick={() => void runAct("profiles", undefined, refresh)}
             >
-              Remove {gone.length} unneeded
+              {ps ? "Reload" : "Load profiles"}
             </Button>
-          ) : null}
-        </div>
-      </Section>
+            {ps && gone.length > 0 ? (
+              <Button
+                destructive
+                disabled={busy}
+                onClick={() =>
+                  showLocalPopup({
+                    title: `Remove ${gone.length} profile${gone.length === 1 ? "" : "s"}?`,
+                    ok: "Remove",
+                    danger: true,
+                    message:
+                      "Expired ones, ones no app on the iPhone uses, and ones a newer profile replaces. Every app keeps opening.",
+                    onok: () => {
+                      void runAct(
+                        "remove_profiles",
+                        { uuids: gone.map((p) => p.uuid) },
+                        refresh,
+                      );
+                    },
+                  })
+                }
+              >
+                Remove {gone.length} unneeded
+              </Button>
+            ) : null}
+          </>
+        }
+      />
 
       {ps ? (
         <Section header="PROFILES">
@@ -395,17 +397,18 @@ export function PairingView({
       <Section
         header="APPS"
         footer="Apps like SideStore and StikDebug need the pairing file."
-      >
-        {targets == null ? (
-          <div className="group-actions">
+        actions={
+          targets == null ? (
             <Button
               disabled={busy || d.paired !== true}
               onClick={() => void runAct("targets", undefined, refresh)}
             >
               Find apps
             </Button>
-          </div>
-        ) : targets.length === 0 ? (
+          ) : undefined
+        }
+      >
+        {targets == null ? null : targets.length === 0 ? (
           <>
             <InfoRow>None of your apps uses a pairing file.</InfoRow>
             <div className="group-actions">

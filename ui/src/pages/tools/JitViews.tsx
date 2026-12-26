@@ -115,15 +115,15 @@ export function JitView({
       <Section
         header="APPS"
         footer="For emulators and other apps that need JIT."
-      >
-        <div className="group-actions">
+        leading={
           <Button
             disabled={busy}
             onClick={() => void runAct("jit_apps", undefined, refresh)}
           >
             {list ? "Reload" : "Load apps"}
           </Button>
-        </div>
+        }
+      >
         {list && list.length > 0 && !txm ? (
           <InfoRow>
             This iPhone has no TXM: every app is attached and let go at once, which is all JIT
@@ -172,15 +172,15 @@ export function JitView({
       <Section
         header="IN LIVECONTAINER"
         footer="Apps inside LiveContainer, opened with JIT at once. In a shortcut: siboot openjit lc and the identifier shown here."
-      >
-        <div className="group-actions">
+        leading={
           <Button
             disabled={busy}
             onClick={() => void runAct("lc_apps", undefined, refresh)}
           >
             {lcApps ? "Reload" : "Load LiveContainer’s apps"}
           </Button>
-        </div>
+        }
+      >
         {lcApps ? (
           lcApps.length ? (
             lcApps.map((a) => (
@@ -317,15 +317,15 @@ export function EntitlementsView({
       <Section
         header="APP IDS"
         footer="Add capabilities to an App ID, then reinstall the app."
-      >
-        <div className="group-actions">
+        leading={
           <Button
             disabled={busy}
             onClick={() => void runAct("app_ids", undefined, refresh)}
           >
             {ids ? "Reload" : "Load App IDs"}
           </Button>
-        </div>
+        }
+      >
         {ids ? (
           ids.length ? (
             ids.map((a) => {

@@ -1,3 +1,4 @@
+import { Children } from "react";
 import type { ReactNode } from "react";
 import { Glass } from "glisse";
 import type { SibootState } from "../../api";
@@ -56,29 +57,38 @@ export function Card({
   );
 }
 
-/** A titled section: iOS uppercase header (+ optional trailing accessory), glass rows, footer note. */
+/** A titled section: mono uppercase header (+ optional trailing accessory), a
+ * glass card for content (only when there is content), an optional action bar
+ * of glass buttons directly on the background, and a footer note. */
 export function Section({
   header,
   extra,
   footer,
   className = "",
+  leading,
+  actions,
   children,
 }: {
   header?: string;
   extra?: ReactNode;
   footer?: ReactNode;
   className?: string;
-  children: ReactNode;
+  leading?: ReactNode;
+  actions?: ReactNode;
+  children?: ReactNode;
 }) {
+  const body = Children.toArray(children).length ? children : null;
   return (
-    <section className={`section ${className}`}>
+    <section className={`section ${className}`.trim()}>
       {header ? (
         <div className="section-head-row">
           <h3 className="section-header">{header}</h3>
           {extra}
         </div>
       ) : null}
-      <Card>{children}</Card>
+      {leading ? <div className="section-actions">{leading}</div> : null}
+      {body !== null ? <Card>{body}</Card> : null}
+      {actions ? <div className="section-actions">{actions}</div> : null}
       {footer ? <p className="section-footer">{footer}</p> : null}
     </section>
   );

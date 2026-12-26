@@ -709,25 +709,23 @@ export function AppsPage({
             <>
               <UpdatesCard state={state} busy={busy} refresh={refresh} />
               <section className="section">
-                <Glass className="group" style={{ borderRadius: 16 }}>
-                  <div className="group-actions">
-                    <Button
-                      variant="filled"
-                      icon={<RefreshIcon />}
-                      disabled={busy}
-                      style={{ flex: "1 1 auto" }}
-                      onClick={() => void runAct("refresh", undefined, refresh)}
-                    >
-                      {mine.length > 1 ? "Refresh all" : "Refresh"}
-                    </Button>
-                    <Button
-                      disabled={busy}
-                      onClick={() => void runAct("apps", undefined, refresh)}
-                    >
-                      Reload
-                    </Button>
-                  </div>
-                </Glass>
+                <div className="section-actions">
+                  <Button
+                    variant="filled"
+                    icon={<RefreshIcon />}
+                    disabled={busy}
+                    style={{ flex: "1 1 auto" }}
+                    onClick={() => void runAct("refresh", undefined, refresh)}
+                  >
+                    {mine.length > 1 ? "Refresh all" : "Refresh"}
+                  </Button>
+                  <Button
+                    disabled={busy}
+                    onClick={() => void runAct("apps", undefined, refresh)}
+                  >
+                    Reload
+                  </Button>
+                </div>
                 <p className="section-footer">{lasts}</p>
               </section>
               <section className="section">

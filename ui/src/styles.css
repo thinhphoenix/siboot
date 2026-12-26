@@ -327,6 +327,14 @@ a {
   flex: 1 1 auto;
 }
 
+.section > .section-actions + .group {
+  margin-top: 10px;
+}
+
+.section > .group + .section-actions {
+  margin-top: 10px;
+}
+
 .install-action {
   padding: 0;
   margin-top: 2px;

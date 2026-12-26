@@ -212,28 +212,29 @@ export function DevicesView({
       <Section
         header="OTHER IPHONES"
         footer="siboot installs on another iPhone on this Wi-Fi too, once paired. It finds it again by itself when its address changes; a typed address works where the network hides it."
-      >
-        <div className="group-actions">
-          <Button
-            variant="filled"
-            icon={<PlusIcon />}
-            disabled={busy}
-            onClick={() => void runAct("pair_other", { ip: "" }, refresh)}
-          >
-            Pair another iPhone
-          </Button>
-          <Button icon={<LinkIcon />} disabled={busy} onClick={() => typeAddress(null)}>
-            Pair at an address
-          </Button>
-          <Button
-            icon={<RefreshIcon />}
-            disabled={busy}
-            onClick={() => void runAct("find_devices", undefined, refresh)}
-          >
-            Look on this Wi-Fi
-          </Button>
-        </div>
-      </Section>
+        actions={
+          <>
+            <Button
+              variant="filled"
+              icon={<PlusIcon />}
+              disabled={busy}
+              onClick={() => void runAct("pair_other", { ip: "" }, refresh)}
+            >
+              Pair another iPhone
+            </Button>
+            <Button icon={<LinkIcon />} disabled={busy} onClick={() => typeAddress(null)}>
+              Pair at an address
+            </Button>
+            <Button
+              icon={<RefreshIcon />}
+              disabled={busy}
+              onClick={() => void runAct("find_devices", undefined, refresh)}
+            >
+              Look on this Wi-Fi
+            </Button>
+          </>
+        }
+      />
 
       {discovered ? (
         <Section header="ON THIS WI-FI">

@@ -63,8 +63,9 @@ export function AboutPage({
 
       <TaskBox state={state} tool="about" refresh={refresh} />
 
-      <Section header={`SIBOOT ${String(state.version || "")}`}>
-        <div className="group-actions">
+      <Section
+        header={`SIBOOT ${String(state.version || "")}`}
+        actions={
           <Button
             icon={<RefreshIcon />}
             disabled={busy}
@@ -72,8 +73,8 @@ export function AboutPage({
           >
             Check for updates
           </Button>
-        </div>
-      </Section>
+        }
+      />
 
       <Section header="THANKS TO">
         {credits.map((c) => (

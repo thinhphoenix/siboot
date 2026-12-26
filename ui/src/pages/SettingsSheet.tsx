@@ -362,29 +362,31 @@ export function SettingsSheet({
         <Section
           header="SWITCHING FROM ANOTHER VERSION?"
           footer="Take over the pairing, the Apple ID, the certificate and the app list of BariStore (Options › Switch to a-Shell) or another siboot, from the switch file it made. What siboot has now is replaced."
-        >
-          {switchFiles.map((f, i) => (
-            <div className="row row-app" key={String(f.path ?? i)}>
-              <span className="row-label row-stack-text">
-                <span className="row-title">{String(f.name || "Switch file")}</span>
-                <span className="row-desc">
-                  {String(f.where || "")} · {fmtDate(Number(f.made) || 0)}
-                </span>
-              </span>
-              <Button
-                size="sm"
-                disabled={busy}
-                onClick={() => askSwitch({ path: f.path }, String(f.name || "switch file"))}
-              >
-                Use
-              </Button>
-            </div>
-          ))}
-          <div className="group-actions">
+          actions={
             <Button icon={<FileIcon />} disabled={busy} onClick={() => void pickSwitch()}>
               Choose the switch file
             </Button>
-          </div>
+          }
+        >
+          {switchFiles.length
+            ? switchFiles.map((f, i) => (
+                <div className="row row-app" key={String(f.path ?? i)}>
+                  <span className="row-label row-stack-text">
+                    <span className="row-title">{String(f.name || "Switch file")}</span>
+                    <span className="row-desc">
+                      {String(f.where || "")} · {fmtDate(Number(f.made) || 0)}
+                    </span>
+                  </span>
+                  <Button
+                    size="sm"
+                    disabled={busy}
+                    onClick={() => askSwitch({ path: f.path }, String(f.name || "switch file"))}
+                  >
+                    Use
+                  </Button>
+                </div>
+              ))
+            : null}
         </Section>
 
         <Section
@@ -715,48 +717,49 @@ export function SettingsSheet({
         <Section
           header="STORAGE"
           footer="The IPAs installed apps are signed from are stored: a refresh that signs an app again needs its IPA. The rest is cache."
-        >
-          <div className="group-actions">
-            <Button
-              disabled={busy}
-              onClick={() =>
-                showLocalPopup({
-                  title: "Clear the cache?",
-                  ok: "Clear",
-                  message:
-                    "Downloads no installed app is signed from, and the sources’ saved copy, are deleted.",
-                  onok: async () => {
-                    const j = await runAct("clear_cache", undefined, refresh);
-                    if (j.ok && j.message) showToast(String(j.message));
-                    await loadSizes();
-                  },
-                })
-              }
-            >
-              Clear cache{mbText(sizes?.cache)}
-            </Button>
-            <Button
-              destructive
-              disabled={busy}
-              onClick={() =>
-                showLocalPopup({
-                  title: "Clear stored IPAs?",
-                  ok: "Clear",
-                  danger: true,
-                  message:
-                    "The apps stay. A refresh that has to sign one again downloads it again; a custom IPA has to be picked again.",
-                  onok: async () => {
-                    const j = await runAct("clear_ipas", undefined, refresh);
-                    if (j.ok && j.message) showToast(String(j.message));
-                    await loadSizes();
-                  },
-                })
-              }
-            >
-              Clear stored IPAs{mbText(sizes?.ipas)}
-            </Button>
-          </div>
-        </Section>
+          actions={
+            <>
+              <Button
+                disabled={busy}
+                onClick={() =>
+                  showLocalPopup({
+                    title: "Clear the cache?",
+                    ok: "Clear",
+                    message:
+                      "Downloads no installed app is signed from, and the sources’ saved copy, are deleted.",
+                    onok: async () => {
+                      const j = await runAct("clear_cache", undefined, refresh);
+                      if (j.ok && j.message) showToast(String(j.message));
+                      await loadSizes();
+                    },
+                  })
+                }
+              >
+                Clear cache{mbText(sizes?.cache)}
+              </Button>
+              <Button
+                destructive
+                disabled={busy}
+                onClick={() =>
+                  showLocalPopup({
+                    title: "Clear stored IPAs?",
+                    ok: "Clear",
+                    danger: true,
+                    message:
+                      "The apps stay. A refresh that has to sign one again downloads it again; a custom IPA has to be picked again.",
+                    onok: async () => {
+                      const j = await runAct("clear_ipas", undefined, refresh);
+                      if (j.ok && j.message) showToast(String(j.message));
+                      await loadSizes();
+                    },
+                  })
+                }
+              >
+                Clear stored IPAs{mbText(sizes?.ipas)}
+              </Button>
+            </>
+          }
+        />
 
         <Section
           header="HELP"
@@ -772,27 +775,30 @@ export function SettingsSheet({
               ? "Something not working, or an idea? It goes to siboot’s GitHub as a new issue, which you check and submit there. Your Apple ID, names and the iPhone’s name are left out."
               : undefined
           }
+          actions={
+            !report ? (
+              <>
+                <Button
+                  icon={<WarnIcon />}
+                  onClick={() =>
+                    setReport({ kind: "bug", title: "", text: "", logs: true, sent: null })
+                  }
+                >
+                  Report a problem
+                </Button>
+                <Button
+                  icon={<PlusIcon />}
+                  onClick={() =>
+                    setReport({ kind: "idea", title: "", text: "", logs: true, sent: null })
+                  }
+                >
+                  Request or suggestion
+                </Button>
+              </>
+            ) : undefined
+          }
         >
-          {!report ? (
-            <div className="group-actions">
-              <Button
-                icon={<WarnIcon />}
-                onClick={() =>
-                  setReport({ kind: "bug", title: "", text: "", logs: true, sent: null })
-                }
-              >
-                Report a problem
-              </Button>
-              <Button
-                icon={<PlusIcon />}
-                onClick={() =>
-                  setReport({ kind: "idea", title: "", text: "", logs: true, sent: null })
-                }
-              >
-                Request or suggestion
-              </Button>
-            </div>
-          ) : (
+          {report ? (
             <>
               <div className="row row-stack">
                 <span className="row-desc">
@@ -858,24 +864,26 @@ export function SettingsSheet({
                 <InfoRow>{report.sent.message}</InfoRow>
               ) : null}
             </>
-          )}
+          ) : null}
         </Section>
 
         <Section
           header="LOG"
           footer="One block of text to share when something fails. Never includes passwords, codes, tokens or keys; the email and UDID are shortened."
+          actions={
+            <>
+              <Button disabled={logChecking} onClick={() => void loadLog(false)}>
+                {logText == null ? "Show log" : "Reload"}
+              </Button>
+              <Button disabled={logChecking} onClick={() => void loadLog(true)}>
+                {logChecking ? "Checking…" : "Run checks"}
+              </Button>
+              {logText != null ? (
+                <Button onClick={() => void copyText(logText)}>Copy</Button>
+              ) : null}
+            </>
+          }
         >
-          <div className="group-actions">
-            <Button disabled={logChecking} onClick={() => void loadLog(false)}>
-              {logText == null ? "Show log" : "Reload"}
-            </Button>
-            <Button disabled={logChecking} onClick={() => void loadLog(true)}>
-              {logChecking ? "Checking…" : "Run checks"}
-            </Button>
-            {logText != null ? (
-              <Button onClick={() => void copyText(logText)}>Copy</Button>
-            ) : null}
-          </div>
           {logText != null ? (
             <pre className="log-box" aria-label="siboot log">
               {logText || "Empty."}
@@ -913,50 +921,53 @@ export function SettingsSheet({
 
         <TaskBox state={state} tool="about" refresh={refresh} />
 
-        <Section header={`siboot ${String(state.version || "")}`}>
-          <div className="group-actions">
-            <Button disabled={busy} onClick={() => void runAct("update", undefined, refresh)}>
-              Check for updates
-            </Button>
-            <Button
-              destructive
-              disabled={busy}
-              onClick={() =>
-                showLocalPopup({
-                  title: "Reset siboot?",
-                  ok: "Reset",
-                  danger: true,
-                  message:
-                    "siboot forgets the Apple ID session, the pairing, sources, settings, downloads and its app list. Apps stay on the iPhone.",
-                  onok: async () => {
-                    const j = await runAct("reset", undefined, refresh);
-                    if (j.ok) showToast("siboot is reset.");
-                  },
-                })
-              }
-            >
-              Reset siboot
-            </Button>
-            <Button
-              destructive
-              disabled={busy}
-              onClick={() =>
-                showLocalPopup({
-                  title: "Quit siboot?",
-                  ok: "Quit",
-                  danger: true,
-                  message: `Type siboot in ${host} to open it again.`,
-                  onok: async () => {
-                    await runAct("quit", undefined, refresh);
-                    markQuit();
-                  },
-                })
-              }
-            >
-              Quit siboot
-            </Button>
-          </div>
-        </Section>
+        <Section
+          header={`siboot ${String(state.version || "")}`}
+          actions={
+            <>
+              <Button disabled={busy} onClick={() => void runAct("update", undefined, refresh)}>
+                Check for updates
+              </Button>
+              <Button
+                destructive
+                disabled={busy}
+                onClick={() =>
+                  showLocalPopup({
+                    title: "Reset siboot?",
+                    ok: "Reset",
+                    danger: true,
+                    message:
+                      "siboot forgets the Apple ID session, the pairing, sources, settings, downloads and its app list. Apps stay on the iPhone.",
+                    onok: async () => {
+                      const j = await runAct("reset", undefined, refresh);
+                      if (j.ok) showToast("siboot is reset.");
+                    },
+                  })
+                }
+              >
+                Reset siboot
+              </Button>
+              <Button
+                destructive
+                disabled={busy}
+                onClick={() =>
+                  showLocalPopup({
+                    title: "Quit siboot?",
+                    ok: "Quit",
+                    danger: true,
+                    message: `Type siboot in ${host} to open it again.`,
+                    onok: async () => {
+                      await runAct("quit", undefined, refresh);
+                      markQuit();
+                    },
+                  })
+                }
+              >
+                Quit siboot
+              </Button>
+            </>
+          }
+        />
       </div>
     </Sheet>
   );

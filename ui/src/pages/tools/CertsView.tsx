@@ -225,12 +225,12 @@ export function CertsView({
               }, the kind Xcode makes, which Apple doesn’t let siboot revoke.`
             : undefined
         }
-      >
-        <div className="group-actions">
+        leading={
           <Button disabled={busy} onClick={() => void runAct("certs", undefined, refresh)}>
             {certs ? "Reload" : "Load certificates"}
           </Button>
-        </div>
+        }
+      >
         {certs ? (
           certs.length ? (
             certs.map((c) => {
@@ -280,8 +280,10 @@ export function CertsView({
         ) : null}
       </Section>
 
-      <Section header="IMPORT A CERTIFICATE" footer="A .p12 exported where it signs (siboot or BariStore on your iPad, iLoader X, SideStore…): siboot signs with it too, so neither revokes the other’s.">
-        <div className="group-actions">
+      <Section
+        header="IMPORT A CERTIFICATE"
+        footer="A .p12 exported where it signs (siboot or BariStore on your iPad, iLoader X, SideStore…): siboot signs with it too, so neither revokes the other’s."
+        actions={
           <Button
             icon={<FileIcon />}
             disabled={busy}
@@ -289,11 +291,13 @@ export function CertsView({
           >
             Import a certificate (.p12)
           </Button>
-        </div>
-      </Section>
+        }
+      />
 
-      <Section header="SIDESTORE’S CERTIFICATE" footer="Sign with SideStore’s certificate so neither app revokes the other’s.">
-        <div className="group-actions">
+      <Section
+        header="SIDESTORE’S CERTIFICATE"
+        footer="Sign with SideStore’s certificate so neither app revokes the other’s."
+        actions={
           <Button
             icon={<SealIcon />}
             disabled={busy}
@@ -301,8 +305,8 @@ export function CertsView({
           >
             Use SideStore’s certificate
           </Button>
-        </div>
-      </Section>
+        }
+      />
     </div>
   );
 }
@@ -336,15 +340,18 @@ export function EnterpriseSection({
       <Section
         header="ENTERPRISE CERTIFICATE"
         footer="Sign with a certificate of your own and its provisioning profile instead of an Apple ID: no weekly refresh, no App ID limit. Choose the .p12, or the .zip both came in."
+        actions={add}
       >
         {unpaired ? <InfoRow>Pair this iPhone first: the profile has to include it.</InfoRow> : null}
-        <div className="group-actions">{add}</div>
       </Section>
     );
   }
 
   return (
-    <Section header={all.length > 1 ? "ENTERPRISE CERTIFICATES" : "ENTERPRISE CERTIFICATE"}>
+    <Section
+      header={all.length > 1 ? "ENTERPRISE CERTIFICATES" : "ENTERPRISE CERTIFICATE"}
+      actions={add}
+    >
       <KV k="Signing with" v={used ? `${String(used.name)} (${String(used.team)})` : "Your Apple ID"} />
       <InfoRow>
         {!used
@@ -398,7 +405,6 @@ export function EnterpriseSection({
         );
       })}
       {unpaired ? <InfoRow>Pair this iPhone first: the profile has to include it.</InfoRow> : null}
-      <div className="group-actions">{add}</div>
     </Section>
   );
 }
