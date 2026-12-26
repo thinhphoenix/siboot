@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Button, Checkbox } from "../../ui";
+import { Button, Checkbox } from "glisse";
 import type { SibootState } from "../../api";
 import { runAct } from "../../actions";
 import { CheckIcon, RefreshIcon } from "../../icons";

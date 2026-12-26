@@ -1,3 +1,4 @@
+import { Glass } from "glisse";
 import type { SibootState } from "../api";
 import { AppsView, PairingView, ProfilesView } from "./tools/AppsPairingViews";
 import { CertsView } from "./tools/CertsView";
@@ -84,7 +85,7 @@ export function ToolsPage({
         <h2>Tools</h2>
         <p>Pairing, certificates, sources and more.</p>
       </header>
-      <div className="tool-grid" role="list">
+      <Glass className="tool-grid" role="list" style={{ borderRadius: 16 }}>
         {TOOLS.map((t) => (
           <button
             key={t.id}
@@ -105,7 +106,7 @@ export function ToolsPage({
             ) : null}
           </button>
         ))}
-      </div>
+      </Glass>
     </div>
   );
 }

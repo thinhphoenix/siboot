@@ -52,7 +52,7 @@ CSP_APP = ("default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inli
            "img-src 'self' data: blob: https:; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
 # The shell page for the React bundle (ui/dist), the default; SIBOOT_UI=legacy serves the old page.
 UI_PAGE = """<!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">

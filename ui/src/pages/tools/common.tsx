@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Glass } from "../../ui";
+import { Glass } from "glisse";
 import type { SibootState } from "../../api";
 import { ChevronLeftIcon } from "../../icons";
 
@@ -41,7 +41,7 @@ export function ToolHeader({
   );
 }
 
-/** A flat grouped card. */
+/** A Glisse glass group. */
 export function Card({
   children,
   className = "",
@@ -50,13 +50,13 @@ export function Card({
   className?: string;
 }) {
   return (
-    <Glass className={`group ${className}`}>
+    <Glass className={`group ${className}`} style={{ borderRadius: 16 }}>
       {children}
     </Glass>
   );
 }
 
-/** A titled section: mono uppercase header (+ optional trailing accessory), group rows, footer note. */
+/** A titled section: iOS uppercase header (+ optional trailing accessory), glass rows, footer note. */
 export function Section({
   header,
   extra,
@@ -84,7 +84,7 @@ export function Section({
   );
 }
 
-/** A key/value line inside a group. */
+/** A key/value line inside a glass group. */
 export function KV({ k, v }: { k: string; v?: ReactNode }) {
   if (v === undefined || v === null || v === "") return null;
   return (
@@ -95,7 +95,7 @@ export function KV({ k, v }: { k: string; v?: ReactNode }) {
   );
 }
 
-/** A muted one-line note inside a group. */
+/** A muted one-line note inside a glass group. */
 export function InfoRow({ children }: { children: ReactNode }) {
   return (
     <div className="row row-info">
@@ -104,7 +104,7 @@ export function InfoRow({ children }: { children: ReactNode }) {
   );
 }
 
-/** A muted paragraph outside groups. */
+/** A muted paragraph outside glass groups. */
 export function Foot({ children }: { children: ReactNode }) {
   return <p className="section-footer">{children}</p>;
 }

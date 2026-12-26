@@ -1,4 +1,4 @@
-import { Button } from "../ui";
+import { Button } from "glisse";
 import type { SibootState } from "../api";
 import { runAct } from "../actions";
 import { OutIcon, RefreshIcon } from "../icons";

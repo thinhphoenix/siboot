@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Button } from "../../ui";
+import { Button } from "glisse";
 import type { SibootState } from "../../api";
 import { runAct, showToast } from "../../actions";
 import { expiry } from "../../format";

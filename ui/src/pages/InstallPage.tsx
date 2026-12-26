@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Button, Glass, Progress, Spinner, Switch } from "../ui";
+import { Button, Glass, Progress, Spinner, Switch } from "glisse";
 import { MemoSegmented } from "../controls";
 import type { SibootState } from "../api";
 import { uploadIpa } from "../api";
@@ -84,7 +84,7 @@ function Section({ header, children, footer }: { header?: string; footer?: strin
   return (
     <section className="section">
       {header ? <h3 className="section-header">{header}</h3> : null}
-      <Glass className="group">
+      <Glass className="group" style={{ borderRadius: 16 }}>
         {children}
       </Glass>
       {footer ? <p className="section-footer">{footer}</p> : null}
@@ -101,7 +101,7 @@ function StepMark({ status }: { status: string }) {
 
 function ReqBox({ title, desc, children }: { title: string; desc: string; children: React.ReactNode }) {
   return (
-    <Glass className="group req-box">
+    <Glass className="group req-box" style={{ borderRadius: 16 }}>
       <div className="row row-stack">
         <span className="row-title">{title}</span>
         <span className="row-desc">{desc}</span>
@@ -222,7 +222,7 @@ export function InstallPage({
   const [minIos, setMinIos] = useState(String(options.min_ios || ""));
   const [appId, setAppId] = useState(String(options.app_id || ""));
 
-  // The segmented control is controlled: on press it moves the thumb to
+  // Glisse's segmented control is controlled: on press it lifts the thumb to
   // the segment under the finger, then springs to `value`. Waiting for the
   // choose action and the next state poll before changing `value` made the
   // thumb spring back and forth. Take the clicked channel at once and keep it
@@ -286,7 +286,7 @@ export function InstallPage({
       .finally(() => setChooseCount((n) => Math.max(0, n - 1)));
   };
 
-  // Keep props passed to the segmented control stable across the 1.5 s
+  // Keep props passed to Glisse's SegmentedControl stable across the 1.5 s
   // state poll: fresh `items` / callbacks on every render restarted its lens
   // animation and made the segment jitter while idle.
   const channelKey = channels.join("|");
@@ -545,7 +545,7 @@ export function InstallPage({
               <span className={`chev${advancedOpen ? " open" : ""}`}>›</span>
             </button>
             {advancedOpen ? (
-              <Glass className="group">
+              <Glass className="group" style={{ borderRadius: 16 }}>
                 {!versionsForBuild ? (
                   <Row label={<span className="placeholder">Loading versions…</span>} />
                 ) : versionsForBuild.error ? (
@@ -608,7 +608,7 @@ export function InstallPage({
               <span className={`chev${optionsOpen ? " open" : ""}`}>›</span>
             </button>
             {optionsOpen ? (
-              <Glass className="group">
+              <Glass className="group" style={{ borderRadius: 16 }}>
                 <ToggleRow
                   title="Remove extensions"
                   desc="Widgets and other extensions are left out."

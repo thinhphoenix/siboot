@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Button, Dialog, Input, Spinner } from "./ui";
+import { Button, Dialog, Input, Spinner } from "glisse";
 import type { SibootState } from "./api";
 import { runAct, showToast } from "./actions";
 import {

@@ -55,7 +55,7 @@ fn new_ui() -> bool {
 /// The shell page for the React bundle; the platform is read from the meta tag.
 fn ui_page(platform: &str) -> String {
     format!(r##"<!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
