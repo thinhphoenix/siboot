@@ -34,10 +34,10 @@ SOURCES="${SIBOOT_BASE:-$SOURCES}"
 # Of bin/siboot-<arch>, updated with it: a download that doesn't match (an
 # error page, a cut-off transfer, a stale mirror) is never run. Stamped by
 # scripts/stamp_builds.py.
-AARCH64_SHA256=6433cd4c2c78c40610136f561c930771f06360c4305ae157b3cd8e0caa9ba194
-AARCH64_SIZE=7532032
-X86_64_SHA256=7734a5a4b4aaf6cf6351f83a22aa687016b1761ad8bf2363c238f156e66d815a
-X86_64_SIZE=8882536
+AARCH64_SHA256=641894602c4141b243707f53aeb17e9002c52570a552d9afe47ddb7f99be0105
+AARCH64_SIZE=7569600
+X86_64_SHA256=1147a75baff3ce1720d847c62ff59218964c29ab100df5cdc636fb94c5ca20ce
+X86_64_SIZE=8926376
 
 ok() { printf '  \033[1;32m✓\033[0m %s\n' "$1"; }
 warn() { printf '  \033[1;33m▲\033[0m %s\n' "$1"; }
