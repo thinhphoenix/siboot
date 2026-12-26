@@ -101,8 +101,8 @@ a {
   isolation: isolate;
 }
 
-/* The backdrop is what the glass bends and frosts: deep blue night with a few
-   quiet pools of colour and a faint console grid. Marked with
+/* The backdrop is what the glass bends and frosts: quiet graphite night with a
+   few soft grey light pools and a faint console grid. Marked with
    data-glisse-backdrop so glass refracts it in every browser. */
 .backdrop {
   position: fixed;
@@ -110,12 +110,12 @@ a {
   z-index: -1;
   pointer-events: none;
   background:
-    radial-gradient(46% 36% at 8% -2%, #1e3c80 0%, rgba(30, 60, 128, 0) 68%),
-    radial-gradient(38% 32% at 98% 12%, #166369 0%, rgba(22, 99, 105, 0) 66%),
-    radial-gradient(46% 38% at 86% 82%, #3e2a7a 0%, rgba(62, 42, 122, 0) 68%),
-    radial-gradient(38% 30% at 4% 90%, #5f3a24 0%, rgba(95, 58, 36, 0) 64%),
-    radial-gradient(64% 46% at 50% 52%, #141d36 0%, rgba(20, 29, 54, 0) 72%),
-    linear-gradient(180deg, #0a0f1e 0%, #060912 55%, #04050a 100%);
+    radial-gradient(50% 38% at 10% -4%, rgba(108, 124, 148, 0.42) 0%, rgba(108, 124, 148, 0) 70%),
+    radial-gradient(42% 34% at 96% 14%, rgba(86, 100, 118, 0.32) 0%, rgba(86, 100, 118, 0) 68%),
+    radial-gradient(46% 38% at 84% 86%, rgba(94, 98, 116, 0.26) 0%, rgba(94, 98, 116, 0) 70%),
+    radial-gradient(40% 32% at 4% 92%, rgba(116, 108, 98, 0.22) 0%, rgba(116, 108, 98, 0) 68%),
+    radial-gradient(70% 50% at 50% 50%, rgba(34, 40, 52, 0.55) 0%, rgba(34, 40, 52, 0) 74%),
+    linear-gradient(180deg, #111419 0%, #0b0d11 55%, #07080a 100%);
 }
 
 .backdrop::before {
