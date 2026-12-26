@@ -2,7 +2,7 @@ import { Button } from "glisse";
 import type { SibootState } from "../api";
 import { runAct } from "../actions";
 import { OutIcon, RefreshIcon } from "../icons";
-import { IS_ISH } from "../platform";
+import { IS_ISH, IS_LINUX, PLATFORM_LABEL } from "../platform";
 import { openLink } from "../platformActions";
 import { TaskBox } from "../TaskBox";
 import { busyOf, InfoRow, Section } from "./tools/common";
@@ -32,14 +32,18 @@ export function AboutPage({
   refresh: () => void;
 }) {
   const busy = busyOf(state);
-  const app = IS_ISH ? "iSH" : String(state.app_name || "a-Shell");
+  const app = IS_ISH ? PLATFORM_LABEL : String(state.app_name || "a-Shell");
   const runNote = IS_ISH
-    ? "It runs in iSH and shows this page in Safari. Keep Location for iSH on Always so it keeps running."
+    ? IS_LINUX
+      ? "It runs in a Linux environment on this iPhone (Swipterm, or a Linux VM in UTM SE) and shows this page in Safari. Keep the terminal open while siboot works."
+      : "It runs in iSH and shows this page in Safari. Keep Location for iSH on Always so it keeps running."
     : `It runs in ${app} and shows this page in ${app}’s browser. Keep ${app} open while siboot works: iOS stops it in the background. While you pair, a Picture in Picture keeps it running.`;
   const credits: Credit[] = [
     ...CREDITS,
     IS_ISH
-      ? { name: "iSH", what: "The terminal siboot runs in", url: "https://github.com/ish-app/ish" }
+      ? IS_LINUX
+        ? { name: "Linux", what: "The Linux environment siboot runs in" }
+        : { name: "iSH", what: "The terminal siboot runs in", url: "https://github.com/ish-app/ish" }
       : { name: "a-Shell", what: "The terminal siboot runs in", url: "https://github.com/holzschu/a-shell" },
   ];
 

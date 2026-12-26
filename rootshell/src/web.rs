@@ -52,6 +52,12 @@ fn new_ui() -> bool {
     )
 }
 
+/// What the React page calls this platform: "linux" for Swipterm and UTM
+/// SE's Linux guests (Safari-hosted, like iSH), "ish" for iSH's build.
+fn ui_platform() -> &'static str {
+    if cfg!(feature = "linux") { "linux" } else { "ish" }
+}
+
 /// The shell page for the React bundle; the platform is read from the meta tag.
 fn ui_page(platform: &str) -> String {
     format!(r##"<!doctype html>
@@ -357,7 +363,7 @@ async fn handle(mut stream: TcpStream, app: App) -> std::io::Result<()> {
     match (method.as_str(), route) {
         ("GET", "/") => {
             if new_ui() {
-                let page = ui_page("ish");
+                let page = ui_page(ui_platform());
                 respond_csp(&mut stream, "200 OK", "text/html; charset=utf-8", page.as_bytes(), "no-store", CSP_APP).await
             } else {
                 respond(&mut stream, "200 OK", "text/html; charset=utf-8", PAGE.as_bytes(), "no-store").await

@@ -14,13 +14,15 @@ siboot is a personal fork of [iamgasgass/sibootX](https://github.com/iamgasgass/
 | --- | --- |
 | **iSH** (App Store, free) | Rust binary for iSH's 32-bit x86 Linux: `ish/bin/siboot-i586` |
 | **a-Shell** or **a-Shell mini** (App Store, free) | Python package run by a-Shell's own Python: `ashell/bin/siboot.zip` |
+| **Swipterm** (arm64 Linux container) | Rust binary for ARM64 Linux: `linux/bin/siboot-aarch64` |
+| **UTM SE** (arm64 or x86_64 Linux VM) | `linux/bin/siboot-aarch64` or `linux/bin/siboot-x86_64` |
 
-Both run on iOS 27 or later, on an iPhone or iPad. Swipterm and UTM SE are not supported in this fork.
+All run on iOS 27 or later (Swipterm works from iOS 15), on an iPhone or iPad. The Linux builds run inside the guest (Swipterm's container or UTM SE's VM); see **Swipterm and UTM SE** below for the loopback each one needs.
 
 ## Requirements
 
 - An iPhone or iPad on **iOS 27 or later**, with Wi-Fi.
-- **iSH**, or **a-Shell / a-Shell mini** (free on the App Store).
+- **iSH**, **a-Shell / a-Shell mini** (free on the App Store), **Swipterm**, or **UTM SE** with an arm64 or x86_64 Linux VM.
 - **WireGuard** (free on the App Store) for the Loopback tunnel.
 - Your Apple Account. A free account works; it is never stored.
 - **Developer Mode** on: Settings › Privacy & Security › Developer Mode, then restart. If the switch is not there yet, it appears once siboot is waiting to pair.
@@ -28,7 +30,7 @@ Both run on iOS 27 or later, on an iPhone or iPad. Swipterm and UTM SE are not s
 
 ## Install
 
-One installer for every shell: `siboot.sh` detects whether it is running in iSH, a-Shell or a-Shell mini, downloads the matching build, checks its SHA-256 and starts siboot.
+One installer for every shell: `siboot.sh` detects iSH, a-Shell / a-Shell mini or a Linux guest (Swipterm, UTM SE), downloads the matching build, checks its SHA-256 and starts siboot.
 
 **Any shell with `curl`** (a-Shell, a-Shell mini, or iSH after `apk add curl`):
 
@@ -42,6 +44,14 @@ curl -fsSL https://raw.githubusercontent.com/thinhphoenix/siboot/main/siboot.sh 
 wget -qO- https://raw.githubusercontent.com/thinhphoenix/siboot/main/siboot.sh | sh
 ```
 
+**Swipterm, or a Linux VM (UTM SE, arm64 or x86_64):**
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/thinhphoenix/siboot/main/linux/install.sh | sh
+```
+
+`linux/install.sh` works on its own too (no `siboot.sh` needed); it installs to `~/.siboot/bin/siboot-aarch64` or `siboot-x86_64` and the `siboot` command to `/usr/local/bin` (or `~/.local/bin` when not root).
+
 Where `raw.githubusercontent.com` is blocked, the same single file comes from jsDelivr:
 
 ```sh
@@ -50,7 +60,22 @@ curl -fsSL https://fastly.jsdelivr.net/gh/thinhphoenix/siboot@main/siboot.sh | s
 wget -qO- https://fastly.jsdelivr.net/gh/thinhphoenix/siboot@main/siboot.sh | sh
 ```
 
-The line installs siboot, checks its SHA-256, and starts it. Later, type `siboot` in the terminal. The platform-specific installers (`ish/install.sh`, `ashell/install.sh`) still exist and do the same for one platform.
+The line installs siboot, checks its SHA-256, and starts it. Later, type `siboot` in the terminal. The platform-specific installers (`ish/install.sh`, `ashell/install.sh`, `linux/install.sh`) still exist and do the same for one platform.
+
+## Swipterm and UTM SE
+
+Both run siboot in a Linux guest on the same iPhone; the page still opens in Safari at `http://127.0.0.1:...`, and WireGuard is the loopback to the iPhone's developer services, as on iSH.
+
+- **Swipterm:** run the Linux install line above in the container (arm64 Linux). Swipterm mirrors the container's `127.0.0.1` ports to the iPhone's loopback by itself, so WireGuard's `127.0.0.1:51820` and the siboot page work with nothing else to set up. Use `linux/install.sh` or `siboot.sh`; `siboot` then runs in the container and prints the page's link (OSC 8) and URL.
+- **UTM SE:** boot an arm64 or x86_64 Linux VM, then give it two port forwards on the iPhone's loopback (`127.0.0.1`):
+
+  | Host (iPhone) | Guest (VM) | Protocol | For |
+  | --- | --- | --- | --- |
+  | 127.0.0.1:51820 | 51820 | UDP | WireGuard's Loopback (`Endpoint 127.0.0.1:51820` in `Loopback.conf`) |
+  | 127.0.0.1:49200 | 49200 | TCP | siboot's page in Safari |
+
+  In UTM SE: VM Settings › Network › **Emulated VLAN** (with port forwarding), add both forwards. In the VM run the Linux install line (or `siboot` if installed); siboot listens on `127.0.0.1:49200` by default for Linux (set `SIBOOT_PORT` to choose another, and forward the same port). Open the printed `http://127.0.0.1:49200/<key>/` link in Safari on the iPhone. Emulated VLAN NAT carries the guest's connection to `10.7.0.1` through the iPhone's WireGuard tunnel; if pairing can't find the iPhone, use Tools › Pairing › Import pairing file.
+- **iOS 26 and older:** on-device pairing (Developer Mode's "Pair with siboot") needs iOS 27. Below that, import a pairing file in Tools › Pairing, as on iSH.
 
 ## Turn on Loopback (WireGuard)
 
@@ -66,6 +91,7 @@ Notes:
 - WireGuard works only while **siboot is running**: siboot answers the tunnel itself at `127.0.0.1:51820`.
 - **iSH:** set Location for iSH to **Always** so it keeps running behind Safari and Settings.
 - **a-Shell / a-Shell mini:** a Picture in Picture keeps it running while you pair.
+- **Swipterm / UTM SE:** keep the terminal (or VM) in front where iOS lets it run; a VM may pause when UTM SE is in the background.
 - iOS connects **one VPN at a time**. Do not enable Clash Mi, Clash Meta, another proxy VPN, or a second WireGuard tunnel at the same time.
 - Join **Wi-Fi**. WireGuard stops in Airplane Mode, so mobile data needs a Wi-Fi hotspot or, later, a different loopback.
 
@@ -128,6 +154,20 @@ cp target/i586-unknown-linux-musl/release/siboot ../ish/bin/siboot-i586
 python3 ../scripts/stamp_builds.py
 ```
 
+**Linux guests (Swipterm, UTM SE):**
+
+```sh
+rustup target add aarch64-unknown-linux-musl x86_64-unknown-linux-musl
+cd rootshell
+cargo test --no-default-features --features linux
+cargo build --release --target aarch64-unknown-linux-musl --no-default-features --features linux
+cargo build --release --target x86_64-unknown-linux-musl --no-default-features --features linux
+mkdir -p ../linux/bin
+cp target/aarch64-unknown-linux-musl/release/siboot ../linux/bin/siboot-aarch64
+cp target/x86_64-unknown-linux-musl/release/siboot ../linux/bin/siboot-x86_64
+python3 ../scripts/stamp_builds.py
+```
+
 **a-Shell (Python):**
 
 ```sh
@@ -136,9 +176,9 @@ python3 ashell/build.py        # builds ashell/bin/siboot.zip and updates ashell
 cd ashell && for t in tests/test_*.py; do python3 -I "$t"; done
 ```
 
-`scripts/stamp_builds.py` writes both builds' SHA-256, size (iSH) and version into `ish/install.sh` and `ashell/install.sh`. Pushing to `main` makes GitHub Actions rebuild, test and commit them.
+`scripts/stamp_builds.py` writes the builds' SHA-256, size and version into `ish/install.sh`, `ashell/install.sh` and `linux/install.sh` (one binary per CPU for Linux) and `siboot.sh`. Pushing to `main` makes GitHub Actions rebuild, test and commit them.
 
-If you rename the GitHub repository or owner, update `thinhphoenix/siboot` in `siboot.sh`, `ish/install.sh`, `ashell/install.sh`, `rootshell/src/update.rs`, `ashell/siboot/__init__.py`, `ashell/siboot/command.py`, this README, and the workflow does the rest.
+If you rename the GitHub repository or owner, update `thinhphoenix/siboot` in `siboot.sh`, `ish/install.sh`, `ashell/install.sh`, `linux/install.sh`, `rootshell/src/update.rs`, `ashell/siboot/__init__.py`, `ashell/siboot/command.py`, this README, and the workflow does the rest.
 
 ## Security
 
@@ -156,4 +196,4 @@ MIT. See the `THIRD_PARTY_NOTICES.md` files for upstream notices. Thanks to:
 - [siboot](https://github.com/FrizzleM/siboot) by FrizzleM
 - [iLoader X](https://github.com/iamgasgass/iLoaderX) and [SideInstaller](https://github.com/FrizzleM/SideInstaller)
 - [BariStore](https://github.com/barismd/BariStore), [idevice](https://github.com/jkcoxson/idevice), [StikDebug](https://github.com/StephenDev0/StikDebug)
-- AltStore Classic, [iSH](https://github.com/ish-app/ish), [a-Shell](https://github.com/holzschu/a-shell)
+- AltStore Classic, [iSH](https://github.com/ish-app/ish), [a-Shell](https://github.com/holzschu/a-shell), [Swipterm](https://github.com/swipt-automation/Swipterm), [UTM SE](https://github.com/utmapp/UTM)

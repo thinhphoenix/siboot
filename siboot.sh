@@ -1,5 +1,6 @@
 #!/bin/sh
-# siboot installer for iSH, a-Shell and a-Shell mini (App Store).
+# siboot installer for iSH, a-Shell, a-Shell mini (App Store), and Linux
+# guests on iOS: Swipterm, or a Linux VM in UTM SE.
 #
 # One line for every shell that has curl:
 #   curl -fsSL https://raw.githubusercontent.com/thinhphoenix/siboot/main/siboot.sh | sh
@@ -8,7 +9,8 @@
 #
 # It detects the terminal and installs its build:
 #   a-Shell / a-Shell mini -> ashell/bin/siboot.zip (the Python package)
-#   iSH                    -> ish/bin/siboot-i586 (the x86 Linux binary)
+#   iSH                    -> ish/bin/siboot-i586 (the 32-bit x86 Linux binary)
+#   Linux (Swipterm, UTM SE) -> linux/bin/siboot-aarch64 or siboot-x86_64
 # Where raw.githubusercontent.com is blocked, the same file comes from jsDelivr:
 #   https://fastly.jsdelivr.net/gh/thinhphoenix/siboot@main/siboot.sh
 # SIBOOT_BASE replaces the download hosts (tests); SIBOOT_NO_START=1 installs
@@ -94,7 +96,7 @@ elif uname -m | grep -Eq '^(i[3-6]86|x86)$'; then
   # Where ish/bin/siboot-i586 comes from (the binary's own update reads REPO
   # and BRANCH too), tried in order: GitHub, then jsDelivr's CDNs. Whichever
   # answers, the copy has to match ISH_SHA256, so a mirror can't change what runs.
-  ISH_VERSION=1.10.1
+  ISH_VERSION=1.11.0
   ISH_SHA256=2cd838a2a2e2f80b054f1e5d49e368f07ec37d8f807b3cd8fb5b55544e34f28a
   ISH_SIZE=8465980
   SOURCES="https://raw.githubusercontent.com/$REPO/$BRANCH/ish
@@ -175,9 +177,107 @@ https://cdn.jsdelivr.net/gh/$REPO@$BRANCH/ish"
     exec /usr/local/bin/siboot "$@"
   fi
 
+elif [ "$(uname -s)" = "Linux" ] && uname -m | grep -Eq '^(aarch64|arm64|x86_64|amd64)$'; then
+  # ------------------------------------------------- Linux (Swipterm, UTM SE)
+  set -eu
+  # Where linux/bin/siboot-<arch> comes from (the binary's own update reads
+  # REPO and BRANCH too). Whichever mirror answers, the copy has to match its
+  # SHA-256, so a mirror can't change what runs.
+  LINUX_VERSION=1.11.0
+  LINUX_AARCH64_SHA256=0000000000000000000000000000000000000000000000000000000000000000
+  LINUX_AARCH64_SIZE=0
+  LINUX_X86_64_SHA256=0000000000000000000000000000000000000000000000000000000000000000
+  LINUX_X86_64_SIZE=0
+  case "$(uname -m)" in
+    aarch64 | arm64) ARCH=aarch64; LINUX_SHA256=$LINUX_AARCH64_SHA256; LINUX_SIZE=$LINUX_AARCH64_SIZE ;;
+    *) ARCH=x86_64; LINUX_SHA256=$LINUX_X86_64_SHA256; LINUX_SIZE=$LINUX_X86_64_SIZE ;;
+  esac
+  SOURCES="https://raw.githubusercontent.com/$REPO/$BRANCH/linux
+https://fastly.jsdelivr.net/gh/$REPO@$BRANCH/linux
+https://gcore.jsdelivr.net/gh/$REPO@$BRANCH/linux
+https://cdn.jsdelivr.net/gh/$REPO@$BRANCH/linux"
+  SOURCES="${SIBOOT_BASE:-$SOURCES}"
+  DIR="$HOME/.siboot/bin"
+  BIN="$DIR/siboot-$ARCH"
+
+  ok() { printf '  \033[1;32m✓\033[0m %s\n' "$1"; }
+  warn() { printf '  \033[1;33m▲\033[0m %s\n' "$1"; }
+  fail() {
+    printf '  \033[1;31m✗\033[0m %s\n' "$1" >&2
+    exit 1
+  }
+
+  fetch() {
+    if command -v curl > /dev/null 2>&1; then
+      curl -fsSL --connect-timeout 20 -y 30 -Y 1 "$1" -o "$2"
+    else
+      wget -q -T 30 -O "$2" "$1"
+    fi
+  }
+
+  host() { printf '%s\n' "$1" | cut -d / -f 3; }
+  sha() {
+    if command -v sha256sum > /dev/null 2>&1; then
+      sha256sum "$1" | cut -d ' ' -f 1
+    else
+      shasum -a 256 "$1" | cut -d ' ' -f 1
+    fi
+  }
+  megabytes() {
+    tenths=$(($1 * 10 / 1048576))
+    printf '%d.%d' $((tenths / 10)) $((tenths % 10))
+  }
+
+  mkdir -p "$DIR"
+  if [ -f "$BIN" ] && [ "$(sha "$BIN")" = "$LINUX_SHA256" ]; then
+    ok "siboot is up to date"
+  else
+    got=
+    why=
+    mismatched=
+    for base in $SOURCES; do
+      [ -n "$why" ] && warn "$why Trying $(host "$base")."
+      echo "  Downloading siboot $LINUX_VERSION for $ARCH ($(megabytes "$LINUX_SIZE") MB) from $(host "$base")…"
+      rm -f "$BIN.part"
+      if fetch "$base/bin/siboot-$ARCH" "$BIN.part"; then
+        if [ "$(sha "$BIN.part")" = "$LINUX_SHA256" ]; then
+          got=$base
+          break
+        fi
+        mismatched=1
+        why="The copy from $(host "$base") didn't match its checksum."
+      else
+        why="Couldn't download siboot from $(host "$base")."
+      fi
+    done
+    if [ -z "$got" ]; then
+      rm -f "$BIN.part"
+      [ -n "$mismatched" ] && fail "The siboot download didn't match its checksum: a new siboot may have just come out. Try again in a few minutes."
+      fail "Couldn't download siboot from GitHub or its mirrors. Check the internet connection."
+    fi
+    chmod 755 "$BIN.part"
+    mv -f "$BIN.part" "$BIN"
+    ok "siboot downloaded from $(host "$got") and checked"
+  fi
+
+  # The `siboot` command (/usr/local/bin, else ~/.local/bin).
+  "$BIN" install
+
+  RUN=/usr/local/bin/siboot
+  [ -x "$RUN" ] || RUN="$HOME/.local/bin/siboot"
+  [ -x "$RUN" ] || RUN="$BIN"
+
+  if [ -t 0 ]; then
+    exec "$RUN" "$@"
+  elif [ -r /dev/tty ] && (: < /dev/tty) 2> /dev/null; then
+    exec "$RUN" "$@" < /dev/tty
+  else
+    exec "$RUN" "$@"
+  fi
+
 else
-  echo "siboot runs in iSH, a-Shell or a-Shell mini (free on the App Store), on an iPhone."
-  echo "This terminal reports $(uname -m). Open one of them and paste:"
-  echo "  wget -qO- https://raw.githubusercontent.com/$REPO/$BRANCH/siboot.sh | sh   # iSH"
+  echo "siboot runs in iSH, a-Shell, a-Shell mini, or a Linux guest on iOS (Swipterm, UTM SE)."
+  echo "This terminal reports $(uname -s) $(uname -m). Open one of them and paste:"
+  echo "  wget -qO- https://raw.githubusercontent.com/$REPO/$BRANCH/siboot.sh | sh   # iSH, Swipterm, UTM SE"
   echo "  curl -fsSL https://raw.githubusercontent.com/$REPO/$BRANCH/siboot.sh | sh # a-Shell, a-Shell mini"
 fi

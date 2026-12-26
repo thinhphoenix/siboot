@@ -55,7 +55,9 @@ def python_version():
 def main():
     ish_bin = os.path.join(ROOT, "ish", "bin", "siboot-i586")
     ashell_zip = os.path.join(ROOT, "ashell", "bin", "siboot.zip")
-    for path in (ish_bin, ashell_zip):
+    linux_arm = os.path.join(ROOT, "linux", "bin", "siboot-aarch64")
+    linux_x86 = os.path.join(ROOT, "linux", "bin", "siboot-x86_64")
+    for path in (ish_bin, ashell_zip, linux_arm, linux_x86):
         if not os.path.isfile(path):
             sys.exit("missing build: %s" % path)
 
@@ -64,6 +66,17 @@ def main():
     stamp_vars(os.path.join(ROOT, "ish", "install.sh"),
                {"SHA256": ish_sha, "SIZE": ish_size, "VERSION": ish_version}, numeric=("SIZE",))
     print("iSH     siboot %s: %d bytes, SHA-256 %s" % (ish_version, ish_size, ish_sha))
+
+    linux_version = rust_version()
+    arm_sha, arm_size = digest(linux_arm)
+    x86_sha, x86_size = digest(linux_x86)
+    stamp_vars(os.path.join(ROOT, "linux", "install.sh"),
+               {"VERSION": linux_version,
+                "AARCH64_SHA256": arm_sha, "AARCH64_SIZE": arm_size,
+                "X86_64_SHA256": x86_sha, "X86_64_SIZE": x86_size},
+               numeric=("AARCH64_SIZE", "X86_64_SIZE"))
+    print("Linux arm64  siboot %s: %d bytes, SHA-256 %s" % (linux_version, arm_size, arm_sha))
+    print("Linux x86_64 siboot %s: %d bytes, SHA-256 %s" % (linux_version, x86_size, x86_sha))
 
     ashell_sha, ashell_size = digest(ashell_zip)
     ashell_version = python_version()
@@ -74,7 +87,10 @@ def main():
     stamp_vars(os.path.join(ROOT, "siboot.sh"), {
         "ISH_SHA256": ish_sha, "ISH_SIZE": ish_size, "ISH_VERSION": ish_version,
         "ASHELL_SHA256": ashell_sha, "ASHELL_VERSION": ashell_version,
-    }, numeric=("ISH_SIZE",))
+        "LINUX_VERSION": linux_version,
+        "LINUX_AARCH64_SHA256": arm_sha, "LINUX_AARCH64_SIZE": arm_size,
+        "LINUX_X86_64_SHA256": x86_sha, "LINUX_X86_64_SIZE": x86_size,
+    }, numeric=("ISH_SIZE", "LINUX_AARCH64_SIZE", "LINUX_X86_64_SIZE"))
     print("siboot.sh stamped")
 
 

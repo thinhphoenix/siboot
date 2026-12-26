@@ -68,9 +68,16 @@ pub fn nap(d: std::time::Duration) {
     std::thread::sleep(d);
 }
 
-/// The App Store terminal siboot runs in, as its words name it: rootshell,
-/// or iSH for the build made with `--features ish` (../ish).
-pub const HOST: &str = if cfg!(feature = "ish") { "iSH" } else { "rootshell" };
+/// The terminal siboot runs in, as its words name it: rootshell, iSH
+/// (`--features ish`), or a Linux guest such as Swipterm or UTM SE
+/// (`--features linux`).
+pub const HOST: &str = if cfg!(feature = "linux") {
+    "Linux"
+} else if cfg!(feature = "ish") {
+    "iSH"
+} else {
+    "rootshell"
+};
 
 pub const AF_INET: i32 = 2;
 pub const SOCK_STREAM: i32 = 1;

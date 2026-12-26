@@ -19,9 +19,22 @@ const BRANCH: &str = "main";
 /// thinhphoenix/siboot, iSH's from the fork that carries it (../ish/install.sh's
 /// REPO).
 const REPO: &str = if cfg!(feature = "ish") { "thinhphoenix/siboot" } else { "thinhphoenix/siboot" };
-/// The install script and the build, in the repository.
-const SCRIPT: &str = if cfg!(feature = "ish") { "ish/install.sh" } else { "rootshell/install.sh" };
-const BUILD: &str = if cfg!(feature = "ish") { "ish/bin/siboot-i586" } else { "rootshell/bin/siboot.wasm" };
+/// The install script and the build, in the repository. Linux builds
+/// (Swipterm, UTM SE) carry one binary per CPU.
+const SCRIPT: &str = if cfg!(feature = "linux") {
+    "linux/install.sh"
+} else if cfg!(feature = "ish") {
+    "ish/install.sh"
+} else {
+    "rootshell/install.sh"
+};
+const BUILD: &str = if cfg!(feature = "linux") {
+    if cfg!(target_arch = "aarch64") { "linux/bin/siboot-aarch64" } else { "linux/bin/siboot-x86_64" }
+} else if cfg!(feature = "ish") {
+    "ish/bin/siboot-i586"
+} else {
+    "rootshell/bin/siboot.wasm"
+};
 
 /// Where install.sh and the build are published, raw.githubusercontent.com
 /// first and jsDelivr where it's blocked, as install.sh tries them.
@@ -30,11 +43,22 @@ fn bases() -> [String; 2] {
      format!("https://cdn.jsdelivr.net/gh/{REPO}@{BRANCH}")]
 }
 
+/// The binary's file name in `~/.siboot/bin`, for the `siboot` command.
+pub fn binary_name() -> &'static str {
+    if cfg!(feature = "linux") {
+        if cfg!(target_arch = "aarch64") { "siboot-aarch64" } else { "siboot-x86_64" }
+    } else if cfg!(feature = "ish") {
+        "siboot-i586"
+    } else {
+        "siboot.wasm"
+    }
+}
+
 /// Where `siboot` runs siboot from.
 pub fn executable() -> PathBuf {
     let home = std::env::var_os("HOME").map(PathBuf::from).unwrap_or_else(|| PathBuf::from("/"));
-    if cfg!(feature = "ish") {
-        return home.join(".siboot").join("bin").join("siboot-i586");
+    if cfg!(feature = "linux") || cfg!(feature = "ish") {
+        return home.join(".siboot").join("bin").join(binary_name());
     }
     home.join("bin").join("siboot.wasm")
 }
@@ -44,9 +68,14 @@ fn client() -> crate::http::Client {
         .timeout(Duration::from_secs(600)).build()
 }
 
-/// The SHA-256 install.sh carries.
+/// The SHA-256 install.sh carries (linux/install.sh has one per CPU).
 fn published_sha256(install_sh: &str) -> Option<String> {
-    install_sh.lines().find_map(|l| l.strip_prefix("SHA256=")).map(|s| s.trim().to_lowercase())
+    let prefix = if cfg!(feature = "linux") {
+        if cfg!(target_arch = "aarch64") { "AARCH64_SHA256=" } else { "X86_64_SHA256=" }
+    } else {
+        "SHA256="
+    };
+    install_sh.lines().find_map(|l| l.strip_prefix(prefix)).map(|s| s.trim().to_lowercase())
         .filter(|s| s.len() == 64 && s.bytes().all(|b| b.is_ascii_hexdigit()))
 }
 
@@ -140,11 +169,12 @@ pub async fn run(progress: &dyn Fn(String)) -> Result<String, String> {
 mod tests {
     #[test]
     fn it_updates_from_install_shs_branch() {
+        #[cfg(feature = "linux")]
+        let script = include_str!("../../linux/install.sh");
+        #[cfg(all(feature = "ish", not(feature = "linux")))]
+        let script = include_str!("../../ish/install.sh");
         #[cfg(not(feature = "ish"))]
         let script = include_str!("../install.sh");
-        #[cfg(feature = "ish")]
-        let script = include_str!("../../ish/install.sh");
-        #[cfg(feature = "ish")]
         assert!(script.lines().any(|l| l == format!("REPO={}", super::REPO)));
         assert!(script.lines().any(|l| l == format!("BRANCH={}", super::BRANCH)));
         assert!(super::bases().iter().all(|b| b.ends_with(super::BRANCH)));
@@ -152,22 +182,31 @@ mod tests {
 
     #[test]
     fn the_checksum_comes_from_install_sh() {
-        let sha = "0df7d98d7c39e14053b8219eafd74b69deda737819a30aae7e6a029adca91280";
-        assert_eq!(super::published_sha256(&format!("# x\nSHA256={sha}\nFILE=x")).as_deref(), Some(sha));
-        assert_eq!(super::published_sha256("SHA256=nope"), None);
-        assert_eq!(super::published_version("x\nVERSION=1.2.0\nSHA256=").as_deref(), Some("1.2.0"));
+        let sha = "0df7d98d7c39e14053b8219eafd74b69deda73781930aae7e6a029adca91280";
+        let prefix = if cfg!(feature = "linux") {
+            if cfg!(target_arch = "aarch64") { "AARCH64_SHA256" } else { "X86_64_SHA256" }
+        } else {
+            "SHA256"
+        };
+        assert_eq!(super::published_sha256(&format!("# x
+{prefix}={sha}
+FILE=x")).as_deref(), Some(sha));
+        assert_eq!(super::published_sha256(&format!("{prefix}=nope")), None);
+        assert_eq!(super::published_version("x
+VERSION=1.2.0
+SHA256=").as_deref(), Some("1.2.0"));
     }
 
     /// install.sh says which version it installs: siboot compares its own
     /// with it to list itself in My Apps › Updates.
     #[test]
     fn install_sh_carries_this_version() {
+        #[cfg(feature = "linux")]
+        let script = include_str!("../../linux/install.sh");
+        #[cfg(all(feature = "ish", not(feature = "linux")))]
+        let script = include_str!("../../ish/install.sh");
         #[cfg(not(feature = "ish"))]
         let script = include_str!("../install.sh");
-        #[cfg(feature = "ish")]
-        let script = include_str!("../../ish/install.sh");
-        #[cfg(feature = "ish")]
         assert_eq!(super::published_version(script).as_deref(), Some(env!("CARGO_PKG_VERSION")));
-        let _ = script;
     }
 }

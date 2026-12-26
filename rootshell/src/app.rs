@@ -1104,7 +1104,7 @@ impl App {
         }
         if others == 0 {
             let last = crate::mdns::LAST.lock().ok().and_then(|l| l.clone()).unwrap_or_default();
-            return Ok(crate::mdns::why_none(&last, &own, if cfg!(feature = "ish") { "iSH" } else { "rootshell" }));
+            return Ok(crate::mdns::why_none(&last, &own, crate::rootshell::HOST));
         }
         let text = format!("{others} other iPhone{} on this Wi-Fi.", if others == 1 { "" } else { "s" });
         Ok(if moved.is_empty() { text } else { format!("{text} New address for {}.", moved.join(", ")) })
@@ -4028,11 +4028,18 @@ fn forget_missing(entries: Vec<Installed>, on_device: &[String]) -> Vec<Installe
 /// The terminal siboot runs in, for the page's words: its name, and in iSH
 /// whether siboot keeps running in the background (iSH's location).
 fn host_info() -> Json {
-    #[cfg(feature = "ish")]
+    #[cfg(feature = "linux")]
+    let background = true;
+    #[cfg(all(feature = "ish", not(feature = "linux")))]
     let background = crate::rootshell::keepalive::working();
     #[cfg(not(feature = "ish"))]
     let background = true;
-    json!({"name": crate::rootshell::HOST, "ish": cfg!(feature = "ish"), "background": background})
+    json!({
+        "name": crate::rootshell::HOST,
+        "ish": cfg!(all(feature = "ish", not(feature = "linux"))),
+        "linux": cfg!(feature = "linux"),
+        "background": background
+    })
 }
 
 /// The pairing popup. In rootshell, Settings pairs with siboot's mDNS
@@ -4088,7 +4095,7 @@ fn pairing_question() -> Question {
     // In iSH as in a-Shell (siboot 2.0.0): "Pair with siboot" reaches
     // Settings by unicast and broadcast (mdns.rs `ways`), and a pairing file
     // stays a way in, for a network that lets neither through.
-    #[cfg(feature = "ish")]
+    #[cfg(all(feature = "ish", not(feature = "linux")))]
     {
         #[allow(clippy::needless_return)]
         return Question {
@@ -4119,7 +4126,11 @@ fn pairing_question() -> Question {
         ],
         notes: vec![
             "No Developer Mode in Settings? It appears once pairing starts.".into(),
-            "Keep rootshell's Location Diary Mode on, or siboot stops while you're in Settings.".into(),
+            if cfg!(feature = "linux") {
+                "Keep the terminal in front where iOS lets it run, or siboot stops while you're in Settings.".into()
+            } else {
+                "Keep rootshell's Location Diary Mode on, or siboot stops while you're in Settings.".into()
+            },
             "No Pair with siboot after a minute? Import a pairing file instead (from LL Pair: Developer \
              Mode, SideStore or StikDebug, or one a computer made).".into(),
         ],

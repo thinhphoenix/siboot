@@ -13,7 +13,7 @@ import {
   type LocalPopupSpec,
   type PopupIcon,
 } from "./overlayStore";
-import { IS_ISH } from "./platform";
+import { IS_ISH, IS_LINUX, PLATFORM_LABEL } from "./platform";
 import {
   inPip,
   offerPip,
@@ -202,7 +202,7 @@ function LoopbackBody({
   const L = obj(state.loopback);
   const d = obj(state.device);
   const conf = String(L.conf || "Loopback.conf");
-  const app = IS_ISH ? "iSH" : String(state.app_name || "a-Shell");
+  const app = IS_ISH ? PLATFORM_LABEL : String(state.app_name || "a-Shell");
   const steps = IS_ISH
     ? [
         "Get WireGuard from the App Store.",
@@ -243,7 +243,7 @@ function LoopbackBody({
 // ------------------------------------------------------------------ Lost
 
 function QuitDialog({ state }: { state: SibootState | null }) {
-  const host = String(state?.host?.name || (IS_ISH ? "iSH" : "a-Shell"));
+  const host = String(state?.host?.name || PLATFORM_LABEL);
   return (
     <PopupDialog title="siboot has quit" icon="about">
       <Msg>Type siboot in {host} to open it again.</Msg>
@@ -252,7 +252,7 @@ function QuitDialog({ state }: { state: SibootState | null }) {
 }
 
 function LostDialog({ state, refresh }: { state: SibootState | null; refresh: () => void }) {
-  const host = String(state?.host?.name || (IS_ISH ? "iSH" : "a-Shell"));
+  const host = String(state?.host?.name || PLATFORM_LABEL);
   return (
     <PopupDialog
       title="siboot isn’t answering"
@@ -652,7 +652,7 @@ function PairingDialog({ state, refresh }: { state: SibootState; refresh: () => 
   const task = state.task ? obj(state.task) : null;
   const status = run.running ? String(run.status || "") : String(task?.status || "");
   const app = String(state.app_name || "a-Shell");
-  const host = IS_ISH ? "iSH" : app;
+  const host = IS_ISH ? PLATFORM_LABEL : app;
   const away = stopped < 90 ? `${stopped} s` : `${Math.round(stopped / 60)} min`;
   const canShowPip = !IS_ISH && (offerPip() || (!pipWanted() && !inPip()));
 
@@ -683,7 +683,13 @@ function PairingDialog({ state, refresh }: { state: SibootState; refresh: () => 
           >
             {code.slice(0, 3)} {code.slice(3)}
           </div>
-          <Msg>{IS_ISH ? "It was also sent as a notification." : "It’s in the Picture in Picture too."}</Msg>
+          <Msg>
+            {IS_ISH
+              ? IS_LINUX
+                ? "Enter it in Settings."
+                : "It was also sent as a notification."
+              : "It’s in the Picture in Picture too."}
+          </Msg>
         </>
       ) : (
         <>
@@ -699,7 +705,9 @@ function PairingDialog({ state, refresh }: { state: SibootState; refresh: () => 
             <Msg error>
               iOS stopped {host} for {away} while you were away, so Settings couldn’t find siboot.{" "}
               {IS_ISH
-                ? "Keep Location for iSH on Always, then open Developer Mode again."
+                ? IS_LINUX
+                  ? "Keep the terminal in front where iOS lets it run, then open Developer Mode again."
+                  : "Keep Location for iSH on Always, then open Developer Mode again."
                 : "Keep the Picture in Picture open, then open Developer Mode again."}
             </Msg>
           ) : canShowPip ? (

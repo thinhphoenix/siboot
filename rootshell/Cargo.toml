@@ -1,6 +1,6 @@
 [package]
 name = "siboot"
-version = "1.10.1"
+version = "1.11.0"
 edition = "2021"
 description = "siboot: installs iLoader X onto the iPhone it runs on, from rootshell or iSH (App Store): pairs, signs and installs on the iPhone itself, and hands iLoader X its pairing and certificate"
 license = "MIT"
@@ -68,6 +68,11 @@ default = ["zlib-rs"]
 zlib-rs = ["flate2/zlib-rs"]
 # siboot for iSH (App Store): a 32-bit x86 Linux binary (../ish/README.md).
 ish = ["dep:webpki-roots", "dep:dlmalloc"]
+# siboot for Linux guests on iOS (Swipterm, UTM SE): aarch64 or x86_64 Linux
+# binary (../linux/README.md). Turns iSH's Linux build plumbing on too, then
+# replaces what is iSH's own: update paths, the siboot command, the page's
+# platform, the start-up checklist, the default port.
+linux = ["ish"]
 
 [profile.release]
 opt-level = 3

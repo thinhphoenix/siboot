@@ -196,7 +196,7 @@ fn main() -> ExitCode {
                 _ => {
                     logf!("siboot {} refreshing {}, without the page", env!("CARGO_PKG_VERSION"),
                           only.as_deref().unwrap_or("every app"));
-                    #[cfg(feature = "ish")]
+                    #[cfg(all(feature = "ish", not(feature = "linux")))]
                     rootshell::keepalive::start();
                     loopback();
                     let app = app::App::new();
@@ -224,7 +224,7 @@ fn main() -> ExitCode {
                     return follow_there(&r, request, &failing).await;
                 }
             }
-            #[cfg(feature = "ish")]
+            #[cfg(all(feature = "ish", not(feature = "linux")))]
             rootshell::keepalive::start();
             loopback();
             let app = app::App::new();
@@ -476,7 +476,7 @@ async fn install_ipa(target: String, lc: bool) -> ExitCode {
         return ExitCode::from(1);
     }
     logf!("siboot {} installing {target}, without the page", env!("CARGO_PKG_VERSION"));
-    #[cfg(feature = "ish")]
+    #[cfg(all(feature = "ish", not(feature = "linux")))]
     rootshell::keepalive::start();
     loopback();
     let app = app::App::new();
@@ -662,7 +662,7 @@ fn open_page(url: &str) {
 /// (hterm) opens an OSC 8 link in Safari when it's tapped
 /// (hterm_text_attributes.js, `hterm.openUrl` → iSH's `openLink`). The
 /// address also goes to the clipboard and is printed whole, for a paste.
-#[cfg(feature = "ish")]
+#[cfg(all(feature = "ish", not(feature = "linux")))]
 fn open_page(url: &str) {
     let copied = rootshell::osc::open_url(url);
     say(&format!("{} {}", style(GREEN, "▶"), style(BOLD, &rootshell::osc::link(url, "Tap here to open siboot"))));
@@ -670,9 +670,24 @@ fn open_page(url: &str) {
     say(url);
 }
 
+/// Opens the page from a Linux terminal (Swipterm's Ghostty, UTM SE's
+/// console): an OSC 8 link the terminal opens in Safari, the address as
+/// OSC 52 for a terminal that takes clipboard writes, and the URL whole.
+#[cfg(feature = "linux")]
+fn open_page(url: &str) {
+    use base64::Engine as _;
+    use std::io::Write;
+    let copied = std::io::stdout()
+        .write_all(format!("\x1b]52;c;{}\x07", base64::engine::general_purpose::STANDARD.encode(url)).as_bytes())
+        .is_ok();
+    say(&format!("{} {}", style(GREEN, "▶"), style(BOLD, &rootshell::osc::link(url, "Tap here to open siboot"))));
+    say(&style(DIM, if copied { "(or paste it in Safari: copied)" } else { "(or paste this into Safari:)" }));
+    say(url);
+}
+
 /// What to set once, before the first start, in iSH: lines of 34 columns
 /// at most. ../ish/README.md says the same in more words.
-#[cfg(feature = "ish")]
+#[cfg(all(feature = "ish", not(feature = "linux")))]
 const CHECKLIST: &[&str] = &[
     "Before you start:",
     "",
@@ -690,6 +705,26 @@ const CHECKLIST: &[&str] = &[
     "5. The first time: a pairing file",
     "   (LL Pair on the App Store;",
     "   siboot shows the steps)",
+];
+
+/// What to set once, before the first start, in a Linux guest (Swipterm,
+/// UTM SE): lines of 34 columns at most.
+#[cfg(feature = "linux")]
+const CHECKLIST: &[&str] = &[
+    "Before you start:",
+    "",
+    "1. Developer Mode: On",
+    "   Settings › Privacy & Security",
+    "2. WireGuard installed, and",
+    "   Loopback on, on Wi-Fi",
+    "   (siboot shows how)",
+    "3. Wi-Fi joined",
+    "   (WireGuard stops in Airplane",
+    "   Mode: use a Wi-Fi hotspot)",
+    "4. Local Network: Allow when the",
+    "   terminal asks",
+    "5. UTM SE: forward 127.0.0.1",
+    "   49200 and 51820 to this VM",
 ];
 
 /// What to set once, before the first start: lines of 34 columns at most.
@@ -735,6 +770,14 @@ fn free_port(saved: Option<u16>) -> u16 {
     if let Some(p) = saved.filter(|p| !net::in_use(*p)) {
         return p;
     }
+    // Linux guests (Swipterm, UTM SE): 49200 unless SIBOOT_PORT says
+    // otherwise, so UTM's port forwarding can name it once.
+    if cfg!(feature = "linux") {
+        let want = std::env::var("SIBOOT_PORT").ok().and_then(|s| s.trim().parse::<u16>().ok()).unwrap_or(49200);
+        if want != 62078 && !net::in_use(want) {
+            return want;
+        }
+    }
     loop {
         let p = 49200 + rand::random::<u16>() % 12000;
         if p != 62078 && !net::in_use(p) {
@@ -778,10 +821,10 @@ async fn open() -> i32 {
     running.save();
     let _ = state::write_private(&state::live_path(), app::boot_id().as_bytes());
     device::session::note_wifi();
-    #[cfg(feature = "ish")]
+    #[cfg(all(feature = "ish", not(feature = "linux")))]
     rootshell::keepalive::start();
     loopback();
-    #[cfg(feature = "ish")]
+    #[cfg(all(feature = "ish", not(feature = "linux")))]
     if let Some(own) = pairing::dnssd::points_here() {
         // Left on Manual after pairing: the iPhone has no DNS but siboot's.
         let serving = pairing::dnssd::ensure_started(own).is_ok();
@@ -796,7 +839,13 @@ async fn open() -> i32 {
     logf!("siboot {} starting on port {} in {}", env!("CARGO_PKG_VERSION"), running.port, rootshell::HOST);
     open_page(&running.url());
     say("");
-    say(if cfg!(feature = "ish") { "siboot runs in iSH. It quits" } else { "siboot runs in this tab. It quits" });
+    say(if cfg!(feature = "linux") {
+        "siboot runs in Linux. It quits"
+    } else if cfg!(feature = "ish") {
+        "siboot runs in iSH. It quits"
+    } else {
+        "siboot runs in this tab. It quits"
+    });
     say(&style(DIM, "after 10 idle minutes, with Quit"));
     say(&style(DIM, "in its Settings, or with Ctrl-C."));
     web::serve(app::App::new(), listener, running.key).await;
@@ -822,14 +871,14 @@ siboot() { cd ~ || return 1; if [ -f .siboot/live ] && siboot.wasm --join \"$@\"
 /// The `siboot` command in iSH: a script in /usr/local/bin (iSH's shell
 /// runs as root) that starts siboot again after an update
 /// (`update::UPDATED`), as ~/.rootshellrc's function does.
-#[cfg(feature = "ish")]
+#[cfg(all(feature = "ish", not(feature = "linux")))]
 const ISH_COMMAND: &str = "#!/bin/sh
 # siboot for iSH (https://github.com/thinhphoenix/siboot/tree/main/ish)
 while \"$HOME/.siboot/bin/siboot-i586\" \"$@\"; [ $? -eq 75 ]; do set --; done
 ";
 
 /// `siboot install` in iSH: the `siboot` command.
-#[cfg(feature = "ish")]
+#[cfg(all(feature = "ish", not(feature = "linux")))]
 fn set_up_command() {
     use std::os::unix::fs::PermissionsExt;
     let path = std::path::Path::new("/usr/local/bin/siboot");
@@ -838,6 +887,34 @@ fn set_up_command() {
         .and_then(|()| std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o755)));
     match done {
         Ok(()) => say(&format!("{} siboot command set up", style(GREEN, "✓"))),
+        Err(e) => say(&format!("Couldn't set up the siboot command: {e}")),
+    }
+}
+
+/// `siboot install` in a Linux guest (Swipterm, UTM SE): the `siboot`
+/// command in /usr/local/bin, else in ~/.local/bin when not root. It starts
+/// siboot again after an update (`update::UPDATED`).
+#[cfg(feature = "linux")]
+fn set_up_command() {
+    use std::os::unix::fs::PermissionsExt;
+    let script = format!(
+        "#!/bin/sh\n# siboot (https://github.com/thinhphoenix/siboot/tree/main/linux)\nwhile \"$HOME/.siboot/bin/{}\" \"$@\"; [ $? -eq 75 ]; do set --; done\n",
+        update::binary_name()
+    );
+    let mut path = std::path::PathBuf::from("/usr/local/bin/siboot");
+    let write = |path: &std::path::Path| -> std::io::Result<()> {
+        rootshell::files::make_dirs(path.parent().unwrap())?;
+        std::fs::write(path, &script)?;
+        std::fs::set_permissions(path, std::fs::Permissions::from_mode(0o755))
+    };
+    let mut done = write(&path);
+    if done.is_err() {
+        let home = std::env::var_os("HOME").map(std::path::PathBuf::from).unwrap_or_else(|| "/".into());
+        path = home.join(".local").join("bin").join("siboot");
+        done = write(&path);
+    }
+    match done {
+        Ok(()) => say(&format!("{} siboot command set up: {}", style(GREEN, "✓"), path.display())),
         Err(e) => say(&format!("Couldn't set up the siboot command: {e}")),
     }
 }

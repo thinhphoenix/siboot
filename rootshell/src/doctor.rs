@@ -31,7 +31,7 @@ pub async fn report(checks: bool) -> String {
         ($k:expr, $v:expr) => {{ let v: String = $v; let _ = writeln!(out, "{:<11} {v}", $k); }};
     }
     add!(&format!("siboot {}", env!("CARGO_PKG_VERSION")), if checks { "checks".into() } else { "log".into() });
-    add!("host", if cfg!(feature = "ish") { "iSH (i586)".to_string() } else { crate::rootshell::HOST.to_string() });
+    add!("host", host_label());
     add!("home", state::home().display().to_string());
     let route = session::route().await;
     add!("connection", match route { Ok(()) => "Wi-Fi and Loopback".into(), Err(e) => e.to_string() });
@@ -126,10 +126,20 @@ const ISSUES: &str = "https://github.com/thinhphoenix/siboot/issues/new";
 const URL_LIMIT: usize = 7800;
 const PASTE: &str = "Paste the report siboot copied here.";
 
+/// Where siboot runs, in one line for the log and the report.
+fn host_label() -> String {
+    if cfg!(feature = "linux") {
+        format!("Linux ({})", std::env::consts::ARCH)
+    } else if cfg!(feature = "ish") {
+        "iSH (i586)".to_string()
+    } else {
+        crate::rootshell::HOST.to_string()
+    }
+}
+
 /// siboot and where it runs, in one line.
 fn environment() -> String {
-    format!("siboot {} (iSH) · {}", env!("CARGO_PKG_VERSION"),
-            if cfg!(feature = "ish") { "iSH (i586)" } else { crate::rootshell::HOST })
+    format!("siboot {} · {}", env!("CARGO_PKG_VERSION"), host_label())
 }
 
 /// What an issue must not show: the Apple ID, its owner's name and its

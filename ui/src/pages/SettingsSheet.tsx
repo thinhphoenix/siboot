@@ -5,7 +5,7 @@ import { runAct, showToast } from "../actions";
 import { cap, fmtDate, hostOf, mbText } from "../format";
 import { CheckIcon, FileIcon, LinkIcon, PlusIcon, WarnIcon } from "../icons";
 import { markQuit, showLocalPopup } from "../overlayStore";
-import { IS_ISH } from "../platform";
+import { IS_ISH, IS_LINUX, PLATFORM_LABEL } from "../platform";
 import { copyText, openLink, pickTextFile } from "../platformActions";
 import { TaskBox } from "../TaskBox";
 import { EnterpriseSection } from "./tools/CertsView";
@@ -81,7 +81,7 @@ function showFullScreenHelp() {
     steps: [
       "In Safari, tap Share, then Add to Home Screen.",
       "Keep Open as Web App on, and tap Add.",
-      "From now on, while siboot runs in iSH, open it from its icon: full screen, without Safari’s bars.",
+      "From now on, open siboot from its Home Screen icon: full screen, without Safari’s bars.",
     ],
   });
 }
@@ -196,8 +196,8 @@ export function SettingsSheet({
     target && deviceView && Array.isArray(deviceView.others)
       ? deviceView.others.map(obj).find((o: Record<string, any>) => String(o.udid) === target) || null
       : null;
-  const host = String(state.host?.name || (IS_ISH ? "iSH" : state.app_name || "a-Shell"));
-  const app = IS_ISH ? "iSH" : String(state.app_name || "a-Shell");
+  const host = String(state.host?.name || PLATFORM_LABEL);
+  const app = IS_ISH ? PLATFORM_LABEL : String(state.app_name || "a-Shell");
   const standalone =
     typeof window !== "undefined" &&
     ((window.navigator as any).standalone === true ||
@@ -895,7 +895,9 @@ export function SettingsSheet({
           header="SHORTCUTS"
           footer={
             IS_ISH
-              ? "Shortcuts make siboot one tap: add iSH’s “Run Command” action with one of these commands."
+              ? IS_LINUX
+                ? "Run these commands in the terminal."
+                : "Shortcuts make siboot one tap: add iSH’s “Run Command” action with one of these commands."
               : `Shortcuts make siboot one tap: get a refresh shortcut, or add an “Execute Command” action of ${app} with one of these commands.`
           }
         >

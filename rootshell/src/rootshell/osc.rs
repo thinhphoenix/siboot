@@ -59,10 +59,22 @@ pub fn notify(title: &str, body: &str) {
 /// iSH opens no link a program asks for: `url` goes to the clipboard
 /// (iSH's /dev/clipboard), to paste in Safari's address bar. Whether it got
 /// there.
-#[cfg(feature = "ish")]
+#[cfg(all(feature = "ish", not(feature = "linux")))]
 pub fn open_url(url: &str) -> bool {
     std::fs::OpenOptions::new().write(true).truncate(true).open("/dev/clipboard")
         .and_then(|mut f| f.write_all(url.as_bytes())).is_ok()
+}
+
+/// A Linux terminal (Swipterm's Ghostty, UTM SE's console): `url` goes to
+/// the clipboard through OSC 52 where the terminal takes it. Whether the
+/// sequence could be written (not whether the terminal obeyed it).
+#[cfg(feature = "linux")]
+pub fn open_url(url: &str) -> bool {
+    use base64::{engine::general_purpose::STANDARD as B64, Engine};
+    let mut out = std::io::stdout();
+    let ok = out.write_all(format!("\x1b]52;c;{}\x07", B64.encode(url)).as_bytes()).is_ok();
+    let _ = out.flush();
+    ok
 }
 
 /// iSH posts no notification for a program: the lines stay in the
